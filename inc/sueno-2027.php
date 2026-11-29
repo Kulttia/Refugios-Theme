@@ -545,3 +545,19 @@ function refugios_s27_home_banner()
 </section>
     <?php
 }
+
+/**
+ * Cada versión nueva del tema (git push → Hostinger) purga LiteSpeed una
+ * vez: así el inicio y el menú cacheados no se quedan con el HTML viejo.
+ * La CDN de Hostinger es aparte: si sigue vieja, limpiar caché en hPanel.
+ */
+function refugios_purge_on_theme_update()
+{
+    $ver = wp_get_theme()->get('Version');
+    if (get_option('refugios_purged_version') === $ver) {
+        return;
+    }
+    update_option('refugios_purged_version', $ver, false);
+    do_action('litespeed_purge_all');
+}
+add_action('init', 'refugios_purge_on_theme_update', 99);
