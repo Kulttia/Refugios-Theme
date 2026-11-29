@@ -1,5 +1,5 @@
 {
-  "_nota": "Página /2027/ (Sueño 2027: remodelación del local). etapa_actual: 1 permisos, 2 cotizaciones, 3 recaudo, 4 obra, 5 inauguración. El contador se llena con los aportes VERIFICADOS en WP admin → Sueño 2027 desde inicio_contador; aportes_extra suma ayudas registradas a mano (ej. en la tienda). meta_aportes es cuántos aportes llenan la taza. correo_aviso vacío = correo del administrador de WordPress.",
+  "_nota": "Página /2027/ (Sueño 2027: remodelación del local). etapa_actual: 1 permisos, 2 cotizaciones, 3 recaudo, 4 obra, 5 restauración de muebles, 6 inauguración. El contador se llena con los aportes VERIFICADOS en WP admin → Sueño 2027 desde inicio_contador; aportes_extra suma ayudas registradas a mano (ej. en la tienda). meta_aportes es cuántos aportes llenan la taza. correo_aviso vacío = correo del administrador de WordPress.",
   "etapa_actual": 1,
   "inicio_contador": "2026-12-01",
   "meta_aportes": 200,

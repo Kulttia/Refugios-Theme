@@ -39,6 +39,11 @@ $s27_etapas = [
         'text'  => __('Los módulos se fabrican en taller y se montan en pocos días. Todo va atornillado, así que cerraremos muy poquito.', 'refugios'),
     ],
     5 => [
+        'icon'  => 'fa-couch',
+        'title' => __('Restauración de muebles', 'refugios'),
+        'text'  => __('Lijamos, pintamos y le damos nueva vida a las repisas, el mesón de ventana y los muebles que ya tenemos. Lo bueno se queda.', 'refugios'),
+    ],
+    6 => [
         'icon'  => 'fa-champagne-glasses',
         'title' => __('Inauguración', 'refugios'),
         'text'  => __('Enero de 2027. ¿Lo logramos? Si donaste, tienes invitación con tu nombre.', 'refugios'),
@@ -112,8 +117,8 @@ $s27_spines  = 40;
 .s27-soon{display:inline-flex;align-items:center;gap:0.5rem;margin:0.75rem 0 0;padding:0.55rem 0.9rem;background:var(--color-amber);border:var(--border-sm);font-family:var(--font-sans);font-size:0.72rem;font-weight:800;letter-spacing:0.1em;text-transform:uppercase}
 .s27-meter .btn{margin-top:1.25rem;text-decoration:none}
 /* Etapas */
-.s27-steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,1fr);border:var(--border-md);background:var(--color-white)}
-.s27-step{position:relative;padding:1.4rem 1.2rem 1.5rem;font-family:var(--font-body);color:var(--color-brown)}.s27-step+.s27-step{border-left:var(--border-md)}
+.s27-steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);border-top:var(--border-md);border-left:var(--border-md);background:var(--color-white)}
+.s27-step{position:relative;padding:1.4rem 1.2rem 1.5rem;font-family:var(--font-body);color:var(--color-brown);border-right:var(--border-md);border-bottom:var(--border-md)}
 .s27-step__top{display:flex;align-items:center;justify-content:space-between;gap:0.5rem;margin-bottom:0.9rem}
 .s27-step__num{display:inline-flex;align-items:center;justify-content:center;width:2.4rem;height:2.4rem;border:var(--border-sm);font-family:var(--font-sans);font-weight:800;font-size:0.9rem;background:var(--color-cream)}
 .s27-step__state{font-family:var(--font-sans);font-size:0.6rem;font-weight:800;letter-spacing:0.12em;text-transform:uppercase;padding:0.3rem 0.5rem;border:2px solid var(--color-brown)}
@@ -163,8 +168,8 @@ $s27_spines  = 40;
 /* Cierre */
 .s27-end{text-align:center;padding-bottom:clamp(3.5rem,8vw,6rem)}.s27-end h2{font-family:var(--font-serif);font-size:clamp(2rem,5vw,3.5rem);line-height:1.08;color:var(--color-brown);max-width:20ch;margin:0 auto 1rem}.s27-end p{font-family:var(--font-body);font-size:1.1rem;line-height:1.6;color:var(--s27-ink);max-width:50ch;margin:0 auto 1.5rem}
 .s27-sec-title{font-family:var(--font-serif);font-size:clamp(1.8rem,4vw,2.8rem);font-weight:700;line-height:1.1;color:var(--color-brown);margin:0 0 clamp(1.5rem,3vw,2.25rem);max-width:24ch}
-@media (max-width:1023px){.s27-steps{grid-template-columns:1fr}.s27-step+.s27-step{border-left:0;border-top:var(--border-md)}.s27-help{grid-template-columns:repeat(2,1fr)}.s27-help li:last-child{grid-column:1/-1}}
-@media (max-width:767px){.s27-hero__grid,.s27-meter,.s27-give,.s27-gallery{grid-template-columns:1fr}.s27-shot:first-child{grid-row:auto}.s27-title{max-width:none}.s27-cup{max-width:260px;margin:0 auto}.s27-shelf{height:110px;gap:2px;padding:0 3px}.s27-fields{grid-template-columns:1fr}.s27-ctas .btn{flex:1 1 100%;justify-content:center}.s27-sticker{right:0.5rem}.s27-hero__art{box-shadow:5px 5px 0 var(--color-brown)}.s27-meter{box-shadow:5px 5px 0 var(--color-amber)}}
+@media (max-width:1023px){.s27-steps{grid-template-columns:repeat(2,1fr)}.s27-help{grid-template-columns:repeat(2,1fr)}.s27-help li:last-child{grid-column:1/-1}}
+@media (max-width:767px){.s27-steps{grid-template-columns:1fr}.s27-hero__grid,.s27-meter,.s27-give,.s27-gallery{grid-template-columns:1fr}.s27-shot:first-child{grid-row:auto}.s27-title{max-width:none}.s27-cup{max-width:260px;margin:0 auto}.s27-shelf{height:110px;gap:2px;padding:0 3px}.s27-fields{grid-template-columns:1fr}.s27-ctas .btn{flex:1 1 100%;justify-content:center}.s27-sticker{right:0.5rem}.s27-hero__art{box-shadow:5px 5px 0 var(--color-brown)}.s27-meter{box-shadow:5px 5px 0 var(--color-amber)}}
 @media (max-width:420px){.s27-help{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){.s27-wave,.s27-steam path,.s27-step.is-now .s27-step__num{animation:none}.s27-spine.is-on{animation:none !important;transform:none !important}}
 </style>
@@ -317,7 +322,7 @@ $s27_spines  = 40;
                 <?php endforeach; ?>
             </div>
             <p class="s27-disclaimer"><i class="fa-solid fa-pencil" aria-hidden="true"></i>
-                <span><?php esc_html_e('Ojo: este es el render inicial, no el diseño definitivo. Puede cambiar según los permisos, las medidas reales y las cotizaciones. Lo que no cambia es la intención: que te sientas en casa.', 'refugios'); ?></span>
+                <span><?php esc_html_e('Ojo: este es el render inicial, no el diseño definitivo. Puede cambiar según los permisos, las medidas reales y las cotizaciones. Estaremos subiendo aquí el diseño real apenas lo aprobemos y tengamos los permisos. Lo que no cambia es la intención: que te sientas en casa.', 'refugios'); ?></span>
             </p>
         </div>
     </section>

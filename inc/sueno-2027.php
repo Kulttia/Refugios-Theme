@@ -43,7 +43,7 @@ function refugios_s27_config()
             $cfg = array_merge($cfg, array_intersect_key($raw, $cfg));
         }
     }
-    $cfg['etapa_actual'] = max(1, min(5, (int) $cfg['etapa_actual']));
+    $cfg['etapa_actual'] = max(1, min(6, (int) $cfg['etapa_actual']));
     $cfg['meta_aportes'] = max(1, (int) $cfg['meta_aportes']);
     $cfg['aportes_extra'] = max(0, (int) $cfg['aportes_extra']);
     return $cfg;
