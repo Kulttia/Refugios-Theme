@@ -75,7 +75,7 @@ $s27_wa_text = rawurlencode(sprintf(
     __('Refugios Libros y Café está soñando con remodelar su local para 2027. Mira el proyecto y cómo ayudar: %s', 'refugios'),
     $s27_url
 ));
-$s27_reviews = 'https://www.google.com/maps/search/?api=1&query=' . rawurlencode('Refugios Libros y Café Itagüí');
+$s27_reviews = 'https://g.page/r/CWMW660smZldEBM/review';
 $s27_spines  = 40;
 ?>
 
