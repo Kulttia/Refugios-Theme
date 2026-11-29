@@ -2709,3 +2709,9 @@ function refugios_bm_body_class($classes)
     return $classes;
 }
 add_filter('body_class', 'refugios_bm_body_class', 20);
+
+/* =========================================================
+ 23. SUEÑO 2027 — PÁGINA /2027/ (remodelación del local)
+ Ver inc/sueno-2027.php y sueno-2027-config.json.
+ ========================================================= */
+require_once get_template_directory() . '/inc/sueno-2027.php';
