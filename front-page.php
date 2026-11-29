@@ -73,6 +73,9 @@ $cta2_url = get_theme_mod('refugios_hero_cta_2_url', 'https://menu.refugios.co/'
 
     </section><!-- .hero-section -->
 
+    <?php // Sueño 2027: banner hacia /2027/ (inc/sueno-2027.php) ?>
+    <?php if (function_exists('refugios_s27_home_banner')) refugios_s27_home_banner(); ?>
+
 
     <!-- =============================================
          LIBROS DESTACADOS

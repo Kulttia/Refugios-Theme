@@ -468,3 +468,80 @@ function refugios_s27_delete_file($post_id)
     }
 }
 add_action('before_delete_post', 'refugios_s27_delete_file');
+
+/* ---------- Menú principal e inicio ---------- */
+
+/** "Sueño 2027" al final del menú principal (escritorio y móvil). */
+function refugios_s27_menu_item($items, $args)
+{
+    if (empty($args->theme_location) || $args->theme_location !== 'primary') {
+        return $items;
+    }
+    $current = refugios_s27_is_page() ? ' current-menu-item' : '';
+    $items .= '<li class="menu-item menu-item-s27' . $current . '"><a href="' . esc_url(home_url('/2027/')) . '"'
+        . (refugios_s27_is_page() ? ' aria-current="page"' : '') . '>'
+        . esc_html__('Sueño 2027', 'refugios') . '</a></li>';
+    return $items;
+}
+add_filter('wp_nav_menu_items', 'refugios_s27_menu_item', 10, 2);
+
+function refugios_s27_menu_css()
+{
+    echo '<style data-no-optimize="1" id="refugios-s27-menu-css">'
+        . '#primary-navigation .menu-item-s27>a{position:relative}'
+        . '#primary-navigation .menu-item-s27>a::before{content:"";display:inline-block;width:.5rem;height:.5rem;margin-right:.45rem;vertical-align:middle;background:#d9a066;border:2px solid #4e342e;border-radius:50%;animation:s27dot 2s ease-in-out infinite}'
+        . '@keyframes s27dot{50%{box-shadow:0 0 0 4px rgba(217,160,102,.35)}}'
+        . '@media (prefers-reduced-motion:reduce){#primary-navigation .menu-item-s27>a::before{animation:none}}'
+        . '</style>';
+}
+add_action('wp_head', 'refugios_s27_menu_css', 99);
+
+/** Banner del inicio que lleva a /2027/ (front-page.php, después del hero). */
+function refugios_s27_home_banner()
+{
+    $stats = refugios_s27_stats();
+    $img = get_template_directory_uri() . '/assets/2027/local.webp';
+    ?>
+<style data-no-optimize="1" data-optimized="0" id="refugios-s27-home-css">
+.s27-home{padding:clamp(2.5rem,6vw,4.5rem) 0;background:var(--color-cream)}
+.s27-home__card{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);align-items:stretch;background:var(--color-brown);color:var(--color-cream);border:3px solid var(--color-brown);box-shadow:8px 8px 0 var(--color-amber);text-decoration:none!important;overflow:hidden;transition:transform .15s ease,box-shadow .15s ease}
+.s27-home__card:hover,.s27-home__card:focus-visible{transform:translate(-3px,-3px);box-shadow:11px 11px 0 var(--color-amber)}
+.s27-home__art{position:relative;margin:0;background:#ece3d8;border-right:3px solid var(--color-brown)}
+.s27-home__art img{display:block;width:100%;height:100%;object-fit:cover;aspect-ratio:1400/1188}
+.s27-home__year{position:absolute;top:1rem;left:1rem;padding:.35rem .8rem;background:var(--color-amber);color:var(--color-brown);border:2px solid var(--color-brown);box-shadow:3px 3px 0 var(--color-brown);font-family:var(--font-serif);font-weight:800;font-size:clamp(1.4rem,2.6vw,2rem);line-height:1;transform:rotate(-4deg)}
+.s27-home__tag{position:absolute;right:1rem;bottom:1rem;padding:.3rem .6rem;background:var(--color-cream);color:var(--color-brown);border:2px solid var(--color-brown);font-family:var(--font-sans);font-size:.62rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+.s27-home__body{display:flex;flex-direction:column;justify-content:center;gap:1rem;padding:clamp(1.5rem,4vw,3.25rem)}
+.s27-home__kicker{margin:0;font-family:var(--font-sans);font-size:.72rem;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:var(--color-amber)}
+.s27-home__title{margin:0;font-family:var(--font-serif);font-size:clamp(2rem,4.2vw,3.25rem);font-weight:700;line-height:1.05;color:var(--color-cream)}
+.s27-home__text{margin:0;font-family:var(--font-body);font-size:clamp(1rem,1.4vw,1.15rem);line-height:1.65;color:rgba(245,233,226,.88);max-width:46ch}
+.s27-home__meta{display:flex;flex-wrap:wrap;gap:.6rem;margin:.25rem 0 0;padding:0;list-style:none}
+.s27-home__meta li{padding:.4rem .7rem;border:2px solid rgba(245,233,226,.4);font-family:var(--font-sans);font-size:.68rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--color-cream)}
+.s27-home__cta{align-self:flex-start;display:inline-flex;align-items:center;gap:.6rem;margin-top:.5rem;padding:.85rem 1.4rem;background:var(--color-amber);color:var(--color-brown);border:2px solid var(--color-cream);font-family:var(--font-sans);font-size:.8rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+@media (max-width:767px){.s27-home__card{grid-template-columns:1fr;box-shadow:5px 5px 0 var(--color-amber)}.s27-home__art{border-right:0;border-bottom:3px solid var(--color-brown)}.s27-home__cta{align-self:stretch;justify-content:center}}
+</style>
+<section class="s27-home" id="sueno-2027-home" aria-label="<?php esc_attr_e('Sueño 2027', 'refugios'); ?>">
+    <div class="container">
+        <a class="s27-home__card" href="<?php echo esc_url(home_url('/2027/')); ?>">
+            <figure class="s27-home__art">
+                <img src="<?php echo esc_url($img); ?>" width="1400" height="1188" loading="lazy" decoding="async" alt="<?php esc_attr_e('Render inicial del local remodelado de Refugios', 'refugios'); ?>">
+                <span class="s27-home__year" aria-hidden="true">2027</span>
+                <span class="s27-home__tag"><?php esc_html_e('Render inicial', 'refugios'); ?></span>
+            </figure>
+            <div class="s27-home__body">
+                <p class="s27-home__kicker"><?php esc_html_e('Un sueño que comienza hoy', 'refugios'); ?></p>
+                <h2 class="s27-home__title"><?php esc_html_e('Vamos a remodelar Refugios', 'refugios'); ?></h2>
+                <p class="s27-home__text"><?php esc_html_e('Soñamos con un espacio más estético y funcional, listo en enero. ¿Lo logramos? Solos, difícil. Contigo, seguro.', 'refugios'); ?></p>
+                <ul class="s27-home__meta">
+                    <li><?php esc_html_e('Etapas del proyecto', 'refugios'); ?></li>
+                    <li><?php esc_html_e('Cómo ayudar', 'refugios'); ?></li>
+                    <?php if ($stats['aportes'] > 0): ?>
+                        <li><?php echo esc_html(sprintf(_n('%d persona ya se sumó', '%d personas ya se sumaron', $stats['aportes'], 'refugios'), $stats['aportes'])); ?></li>
+                    <?php endif; ?>
+                </ul>
+                <span class="s27-home__cta"><?php esc_html_e('Conoce el sueño', 'refugios'); ?> →</span>
+            </div>
+        </a>
+    </div>
+</section>
+    <?php
+}
