@@ -33,6 +33,7 @@ function refugios_s27_config()
         'meta_aportes'    => 200,
         'aportes_extra'   => 0,
         'correo_aviso'    => '',
+        'correo_remitente' => 'administracion@refugios.co',
         'llave_breb'      => '0030520639',
         'instagram_post'  => 'https://www.instagram.com/refugios.co/',
     ];
@@ -311,29 +312,50 @@ function refugios_s27_handle_form()
     // Aviso a Refugios, con el comprobante adjunto.
     $cfg = refugios_s27_config();
     $to = is_email($cfg['correo_aviso']) ? $cfg['correo_aviso'] : get_option('admin_email');
-    $body = sprintf(
-        "Nuevo aporte al Sueño 2027 (por verificar)\n\nNombre: %s\nCorreo: %s\nCelular: %s\nFecha: %s\n\nRevisa que el pago llegó a la cuenta y márcalo como verificado para que sume al contador:\n%s\n",
-        $nombre,
-        $correo,
-        $celular,
-        wp_date('Y-m-d H:i'),
-        admin_url('edit.php?post_type=refugios_aporte&post_status=pending')
-    );
+    $from = refugios_s27_from_header();
+    $rows = [
+        __('Nombre', 'refugios')  => esc_html($nombre),
+        __('Correo', 'refugios')  => '<a href="mailto:' . esc_attr($correo) . '" style="color:#4e342e">' . esc_html($correo) . '</a>',
+        __('Celular', 'refugios') => esc_html($celular),
+        __('Fecha', 'refugios')   => esc_html(wp_date('j \d\e F \d\e Y, g:i a')),
+    ];
+    $table = '';
+    foreach ($rows as $k => $v) {
+        $table .= '<tr><td style="padding:10px 14px;border-bottom:1px solid #e6d6cb;font:700 12px/1.4 Arial,sans-serif;letter-spacing:1px;text-transform:uppercase;color:#8a6d63;width:110px">' . esc_html($k) . '</td>'
+            . '<td style="padding:10px 14px;border-bottom:1px solid #e6d6cb;font:16px/1.4 Arial,sans-serif;color:#4e342e">' . $v . '</td></tr>';
+    }
     wp_mail(
         $to,
         sprintf('Sueño 2027 · nuevo aporte de %s', $nombre),
-        $body,
-        ['Reply-To: ' . $nombre . ' <' . $correo . '>'],
+        refugios_s27_email_html(
+            __('Nuevo aporte por verificar', 'refugios'),
+            '<p style="margin:0 0 18px">' . esc_html__('Alguien se sumó al Sueño 2027. El comprobante va adjunto.', 'refugios') . '</p>'
+            . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:2px solid #4e342e;background:#fff;border-collapse:collapse">' . $table . '</table>'
+            . '<p style="margin:18px 0 0">' . esc_html__('Revisa que el pago llegó a la cuenta y márcalo como verificado para que sume al contador.', 'refugios') . '</p>',
+            __('Revisar aportes', 'refugios'),
+            admin_url('edit.php?post_type=refugios_aporte&post_status=pending'),
+            false
+        ),
+        [$from, 'Content-Type: text/html; charset=UTF-8', 'Reply-To: ' . $nombre . ' <' . $correo . '>'],
         [$dir . '/' . $fname]
     );
 
     // Gracias a quien dona.
-    $thanks = sprintf(
-        "Hola, %s:\n\n¡Gracias por sumarte al Sueño 2027 de Refugios! Recibimos tu comprobante; lo revisamos y tu aporte se suma al contador de la página.\n\nCuando abramos el local remodelado te escribimos a este correo o a tu celular con la invitación a la inauguración. Esperamos que sea en enero.\n\nUn abrazo,\nRefugios Libros y Café\n%s\n",
-        $nombre,
-        home_url('/2027/')
+    wp_mail(
+        $correo,
+        '¡Gracias por sumarte al Sueño 2027 de Refugios!',
+        refugios_s27_email_html(
+            sprintf(__('¡Gracias, %s!', 'refugios'), $nombre),
+            '<p style="margin:0 0 16px">' . esc_html__('Gracias por sumarte al Sueño 2027 de Refugios. Recibimos tu comprobante: lo revisamos y tu aporte se suma a la taza y a la repisa del contador.', 'refugios') . '</p>'
+            . '<p style="margin:0 0 16px">' . wp_kses(__('Cuando abramos el local remodelado te escribimos a este correo o a tu celular con <strong>la invitación a la inauguración</strong>. Esperamos que sea en enero.', 'refugios'), ['strong' => []]) . '</p>'
+            . '<p style="margin:0">' . esc_html__('Mientras tanto, si nos ayudas a contarlo, llegamos más rápido.', 'refugios') . '</p>'
+            . '<p style="margin:24px 0 0;font-style:italic">' . esc_html__('Un abrazo,', 'refugios') . '<br><strong style="font-style:normal">Refugios Libros y Café</strong></p>',
+            __('Ver cómo va el sueño', 'refugios'),
+            home_url('/2027/'),
+            true
+        ),
+        [$from, 'Content-Type: text/html; charset=UTF-8']
     );
-    wp_mail($correo, '¡Gracias por sumarte al Sueño 2027 de Refugios!', $thanks);
 
     refugios_s27_back('ok');
 }
@@ -561,3 +583,62 @@ function refugios_purge_on_theme_update()
     do_action('litespeed_purge_all');
 }
 add_action('init', 'refugios_purge_on_theme_update', 99);
+
+/* ---------- Correos con formato de marca ---------- */
+
+/** Remitente de los correos del Sueño 2027 (en vez de wordpress@). */
+function refugios_s27_from_header()
+{
+    $cfg = refugios_s27_config();
+    $email = is_email($cfg['correo_remitente']) ? $cfg['correo_remitente'] : 'administracion@refugios.co';
+    return 'From: Refugios Libros y Café <' . $email . '>';
+}
+
+/**
+ * Plantilla HTML de correo: tablas y estilos en línea para que se vea
+ * igual en Gmail, Outlook y el celular. $inner ya viene escapado.
+ */
+function refugios_s27_email_html($title, $inner, $cta_text, $cta_url, $with_image = true)
+{
+    $img = get_template_directory_uri() . '/assets/2027/email-local.jpg';
+    $year = '<div style="display:inline-block;padding:6px 12px;background:#d9a066;border:2px solid #4e342e;font:700 22px/1 Georgia,serif;color:#4e342e">2027</div>';
+    ob_start();
+    ?>
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title><?php echo esc_html($title); ?></title></head>
+<body style="margin:0;padding:0;background:#f5e9e2">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f5e9e2">
+<tr><td align="center" style="padding:24px 12px">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#fffaf6;border:3px solid #4e342e">
+    <tr><td style="background:#4e342e;padding:20px 28px">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
+        <td style="font:700 26px/1 Georgia,'Times New Roman',serif;color:#f5e9e2">Refugios</td>
+        <td align="right" style="font:700 11px/1.3 Arial,sans-serif;letter-spacing:2px;text-transform:uppercase;color:#d9a066">Sueño 2027</td>
+      </tr></table>
+    </td></tr>
+    <?php if ($with_image): ?>
+    <tr><td style="border-bottom:3px solid #4e342e;background:#ece3d8">
+      <a href="<?php echo esc_url($cta_url); ?>"><img src="<?php echo esc_url($img); ?>" width="594" alt="<?php esc_attr_e('Render inicial del local remodelado de Refugios', 'refugios'); ?>" style="display:block;width:100%;max-width:594px;height:auto;border:0"></a>
+    </td></tr>
+    <?php endif; ?>
+    <tr><td style="padding:28px 28px 8px">
+      <?php echo $year; // phpcs:ignore ?>
+      <h1 style="margin:16px 0 18px;font:700 28px/1.2 Georgia,'Times New Roman',serif;color:#4e342e"><?php echo esc_html($title); ?></h1>
+      <div style="font:16px/1.65 Arial,Helvetica,sans-serif;color:#4e342e"><?php echo $inner; // phpcs:ignore ?></div>
+    </td></tr>
+    <tr><td style="padding:20px 28px 32px">
+      <table role="presentation" cellpadding="0" cellspacing="0"><tr><td style="background:#d9a066;border:2px solid #4e342e;box-shadow:4px 4px 0 #4e342e">
+        <a href="<?php echo esc_url($cta_url); ?>" style="display:inline-block;padding:14px 24px;font:700 13px/1 Arial,sans-serif;letter-spacing:2px;text-transform:uppercase;color:#4e342e;text-decoration:none"><?php echo esc_html($cta_text); ?> &rarr;</a>
+      </td></tr></table>
+    </td></tr>
+    <tr><td style="background:#f5e9e2;border-top:2px solid #4e342e;padding:18px 28px;font:12px/1.6 Arial,sans-serif;color:#8a6d63">
+      Refugios Libros y Café · Itagüí<br>
+      <a href="https://refugios.co/" style="color:#4e342e">refugios.co</a> · <a href="https://www.instagram.com/refugios.co/" style="color:#4e342e">@refugios.co</a>
+    </td></tr>
+  </table>
+</td></tr>
+</table>
+</body></html>
+    <?php
+    return (string) ob_get_clean();
+}
