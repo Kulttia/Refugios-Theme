@@ -214,17 +214,18 @@ $s27_spines  = 40;
             <div class="s27-meter-head">
                 <div>
                     <p class="section-label"><?php esc_html_e('El contador', 'refugios'); ?></p>
-                    <h2 class="s27-meter-title" id="s27-meter-title"><?php esc_html_e('Cada aporte llena la taza y pone un libro en la repisa.', 'refugios'); ?></h2>
+                    <h2 class="s27-meter-title" id="s27-meter-title"><?php $s27_stats['has_meta'] ? esc_html_e('La taza es la obra. La repisa, las personas.', 'refugios') : esc_html_e('Cada aporte llena la taza y pone un libro en la repisa.', 'refugios'); ?></h2>
                 </div>
-                <p class="s27-meter-note"><?php esc_html_e('Aquí no contamos plata: contamos personas. Cuando la taza se llene y la repisa esté completa, abrimos.', 'refugios'); ?></p>
+                <p class="s27-meter-note"><?php $s27_stats['has_meta'] ? esc_html_e('La taza se llena con lo que vamos juntando para la remodelación: cada café, cada libro y cada aporte suman. La repisa cuenta personas: cada aporte pone un libro. Cuando la taza se llene, abrimos.', 'refugios') : esc_html_e('Aquí no contamos plata: contamos personas. Cuando la taza se llene y la repisa esté completa, abrimos.', 'refugios'); ?></p>
             </div>
 
-            <div class="s27-meter<?php echo $s27_stats['aportes'] ? '' : ' is-empty'; ?>" id="s27-meter"
+            <div class="s27-meter<?php echo ($s27_stats['aportes'] || $s27_stats['pct'] > 0) ? '' : ' is-empty'; ?>" id="s27-meter"
                  data-pct="<?php echo esc_attr($s27_stats['pct']); ?>"
+                 data-shelf="<?php echo esc_attr($s27_stats['shelf']); ?>"
                  data-aportes="<?php echo esc_attr($s27_stats['aportes']); ?>"
                  data-spines="<?php echo (int) $s27_spines; ?>">
                 <div>
-                    <button type="button" class="s27-cup" id="s27-cup" aria-label="<?php echo esc_attr(sprintf(__('Taza llena al %s por ciento', 'refugios'), $s27_stats['pct'])); ?>">
+                    <button type="button" class="s27-cup" id="s27-cup" aria-label="<?php echo esc_attr(sprintf($s27_stats['has_meta'] ? __('Meta de la remodelación al %s por ciento', 'refugios') : __('Taza llena al %s por ciento', 'refugios'), $s27_stats['pct'])); ?>">
                         <svg viewBox="0 0 240 210" aria-hidden="true" focusable="false">
                             <defs>
                                 <clipPath id="s27-cup-clip"><path d="M34 46 H166 L156 158 Q154 170 142 170 H58 Q46 170 44 158 Z"/></clipPath>
@@ -468,7 +469,9 @@ $s27_spines  = 40;
         var pct = parseFloat(meter.dataset.pct) || 0;
         var total = parseInt(meter.dataset.aportes, 10) || 0;
         var spines = meter.querySelectorAll('.s27-spine');
-        var on = Math.min(spines.length, Math.round(pct / 100 * spines.length));
+        var shelf = parseFloat(meter.dataset.shelf);
+        if (isNaN(shelf)) shelf = pct;
+        var on = Math.min(spines.length, Math.round(shelf / 100 * spines.length));
         if (total > 0 && on === 0) on = 1;
         var liquid = document.getElementById('s27-liquid');
         var pctEl = document.getElementById('s27-pct');

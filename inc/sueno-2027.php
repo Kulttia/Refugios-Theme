@@ -36,6 +36,7 @@ function refugios_s27_config()
         'correo_remitente' => 'administracion@refugios.co',
         'llave_breb'      => '0030520639',
         'instagram_post'  => 'https://www.instagram.com/refugios.co/',
+        'meta_url'        => '',
     ];
     $file = get_template_directory() . '/sueno-2027-config.json';
     if (is_readable($file)) {
@@ -211,13 +212,82 @@ function refugios_s27_stats()
         }
         $count = (int) $cached + $cfg['aportes_extra'];
     }
+    $shelf = min(100, round($count / $cfg['meta_aportes'] * 100, 1));
+    $meta = $started ? refugios_s27_meta_pct() : null;
     return [
-        'started' => $started,
-        'aportes' => $count,
-        'meta'    => $cfg['meta_aportes'],
-        'pct'     => min(100, round($count / $cfg['meta_aportes'] * 100, 1)),
+        'started'  => $started,
+        'aportes'  => $count,
+        'meta'     => $cfg['meta_aportes'],
+        // Repisa: personas que aportaron. Taza: % de la meta de la obra (sin
+        // montos; lo calcula el sistema interno). Sin ese dato, la taza sigue
+        // a la repisa como antes.
+        'shelf'    => $shelf,
+        'pct'      => $meta === null ? $shelf : $meta,
+        'has_meta' => $meta !== null,
     ];
 }
+
+/**
+ * Porcentaje de la meta de la remodelación (0–100). El sistema interno lo
+ * publica sin montos en meta_url; se guarda una hora y, si no responde, se usa
+ * el último conocido. null si no hay meta_url configurada.
+ */
+function refugios_s27_meta_pct()
+{
+    $url = refugios_s27_config()['meta_url'];
+    if (!$url || strpos($url, 'https://') !== 0) {
+        return null;
+    }
+    $cached = get_transient('refugios_s27_meta_pct');
+    if ($cached !== false) {
+        return (float) $cached;
+    }
+    $pct = null;
+    $res = wp_remote_get($url, ['timeout' => 4]);
+    if (!is_wp_error($res) && wp_remote_retrieve_response_code($res) === 200) {
+        $body = json_decode(wp_remote_retrieve_body($res), true);
+        if (is_array($body) && isset($body['pct']) && is_numeric($body['pct'])) {
+            $pct = max(0, min(100, round((float) $body['pct'], 1)));
+            update_option('refugios_s27_meta_pct_last', $pct, false);
+        }
+    }
+    if ($pct === null) {
+        $last = get_option('refugios_s27_meta_pct_last', null);
+        if ($last === null) {
+            set_transient('refugios_s27_meta_pct', 0, 10 * MINUTE_IN_SECONDS);
+            return 0.0;
+        }
+        $pct = (float) $last;
+        set_transient('refugios_s27_meta_pct', $pct, 10 * MINUTE_IN_SECONDS);
+        return $pct;
+    }
+    set_transient('refugios_s27_meta_pct', $pct, HOUR_IN_SECONDS);
+    return $pct;
+}
+
+/**
+ * Cada hora: refresca el % de la meta y, si cambió, purga /2027/ y el inicio
+ * (la página está en caché y si no, el % se quedaría viejo).
+ */
+function refugios_s27_meta_refresh()
+{
+    $before = get_option('refugios_s27_meta_pct_last', null);
+    delete_transient('refugios_s27_meta_pct');
+    $now = refugios_s27_meta_pct();
+    if ($now !== null && ($before === null || (float) $before !== (float) $now)) {
+        do_action('litespeed_purge_url', home_url('/2027/'));
+        do_action('litespeed_purge_url', home_url('/'));
+    }
+}
+add_action('refugios_s27_meta_refresh', 'refugios_s27_meta_refresh');
+
+function refugios_s27_meta_schedule()
+{
+    if (!wp_next_scheduled('refugios_s27_meta_refresh')) {
+        wp_schedule_event(time() + 60, 'hourly', 'refugios_s27_meta_refresh');
+    }
+}
+add_action('init', 'refugios_s27_meta_schedule');
 
 /** Al verificar o quitar un aporte: contador al día y página sin caché vieja. */
 function refugios_s27_on_status($new, $old, $post)
