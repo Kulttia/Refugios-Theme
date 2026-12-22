@@ -2715,3 +2715,4 @@ add_filter('body_class', 'refugios_bm_body_class', 20);
  Ver inc/sueno-2027.php y sueno-2027-config.json.
  ========================================================= */
 require_once get_template_directory() . '/inc/sueno-2027.php';
+require_once get_template_directory() . '/inc/newsletter.php';

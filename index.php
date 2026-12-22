@@ -236,9 +236,11 @@ endif; ?>
                             <p style="font-family:var(--font-body); font-size:0.875rem; color:var(--color-cream); margin-bottom:1rem;">
                                 <?php esc_html_e('Suscríbete y recibe recomendaciones cada semana.', 'refugios'); ?>
                             </p>
-                            <form style="display:flex; flex-direction:column; gap:0.5rem;" method="post">
-                                <?php wp_nonce_field('refugios_newsletter', 'nonce'); ?>
-                                <input type="email" name="email" required
+                            <form style="display:flex; flex-direction:column; gap:0.5rem;" method="post" data-newsletter
+                                  action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
+                                <?php refugios_newsletter_campos(); ?>
+                                <input type="email" name="email" required autocomplete="email"
+                                       aria-label="<?php esc_attr_e('Tu correo electrónico', 'refugios'); ?>"
                                        placeholder="<?php esc_attr_e('tu@email.com', 'refugios'); ?>"
                                        style="border:2px solid var(--color-cream); background:transparent; color:var(--color-cream); padding:0.625rem 0.875rem; border-radius:0; font-family:var(--font-body); width:100%;">
                                 <button type="submit" class="btn btn-teal"
@@ -247,6 +249,7 @@ endif; ?>
                                     <i class="fa-solid fa-paper-plane" aria-hidden="true"></i>
                                 </button>
                             </form>
+                            <?php refugios_newsletter_nota(); ?>
                         </div>
                     </div>
 

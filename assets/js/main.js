@@ -276,23 +276,46 @@
     /* =========================================================
        7. NEWSLETTER FORM
        ========================================================= */
-    const newsletterForm = document.getElementById('newsletter-form');
-    if (newsletterForm) {
-        newsletterForm.addEventListener('submit', (e) => {
-            e.preventDefault();
-            const email = newsletterForm.querySelector('[name="email"]').value;
-            if (!email) return;
+    // Envía a MailPoet por inc/newsletter.php (inicio y blog).
+    document.querySelectorAll('form[data-newsletter]').forEach((form) => {
+        const button = form.querySelector('[type="submit"]');
+        let msg = null;
 
-            // Show success message (integrate with Mailchimp / MC4WP as needed)
-            const wrap = newsletterForm.parentElement;
-            const msg = document.createElement('p');
-            msg.style.cssText = 'font-family:var(--font-sans); font-size:0.875rem; color:var(--color-amber); margin-top:0.75rem; padding:0.75rem; border:2px solid var(--color-amber);';
-            msg.textContent = '¡Gracias! Te has suscrito a La Pausa Semanal.';
-            wrap.appendChild(msg);
-            newsletterForm.style.opacity = '0.4';
-            newsletterForm.style.pointerEvents = 'none';
+        const showMessage = (text) => {
+            if (!msg) {
+                msg = document.createElement('p');
+                msg.setAttribute('role', 'status');
+                msg.style.cssText = 'font-family:var(--font-sans); font-size:0.875rem; color:var(--color-amber); margin-top:0.75rem; padding:0.75rem; border:2px solid var(--color-amber);';
+                form.parentElement.appendChild(msg);
+            }
+            msg.textContent = text;
+        };
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (button.disabled) return;
+
+            const data = new FormData(form);
+            data.append('ajax', '1');
+            button.disabled = true;
+            showMessage('Enviando…');
+
+            try {
+                // getAttribute: form.action devolvería el campo oculto "action"
+                const res = await fetch(form.getAttribute('action'), { method: 'POST', body: data });
+                const json = await res.json();
+                showMessage(json.mensaje);
+                if (json.ok) {
+                    form.style.opacity = '0.4';
+                    form.style.pointerEvents = 'none';
+                    return;
+                }
+            } catch (err) {
+                showMessage('No pudimos completar tu suscripción ahora. Intenta de nuevo más tarde.');
+            }
+            button.disabled = false;
         });
-    }
+    });
 
     /* =========================================================
        8. CART COUNT UPDATE (WooCommerce AJAX)
