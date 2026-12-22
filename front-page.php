@@ -484,9 +484,10 @@ endif; ?>
 else: ?>
                     <form class="newsletter-form__group"
                           id="newsletter-form"
-                          method="post"
-                          novalidate>
-                        <?php wp_nonce_field('refugios_newsletter', 'nonce'); ?>
+                          data-newsletter
+                          action="<?php echo esc_url(admin_url('admin-post.php')); ?>"
+                          method="post">
+                        <?php refugios_newsletter_campos(); ?>
                         <label for="newsletter-email" class="visually-hidden">
                             <?php esc_html_e('Tu correo electrónico', 'refugios'); ?>
                         </label>
@@ -507,6 +508,7 @@ else: ?>
                     <p style="font-family: var(--font-body); font-size: 0.75rem; color: rgba(245,233,226,0.5); margin-top: 0.75rem;">
                         <?php esc_html_e('Sin spam. Cancela cuando quieras. Respondemos en menos de 24h.', 'refugios'); ?>
                     </p>
+                    <?php refugios_newsletter_nota(); ?>
                 <?php
 endif; ?>
             </div>
