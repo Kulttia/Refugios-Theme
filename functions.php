@@ -2716,3 +2716,4 @@ add_filter('body_class', 'refugios_bm_body_class', 20);
  ========================================================= */
 require_once get_template_directory() . '/inc/sueno-2027.php';
 require_once get_template_directory() . '/inc/newsletter.php';
+require_once get_template_directory() . '/inc/mailpoet-marca.php';
