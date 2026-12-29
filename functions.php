@@ -544,7 +544,7 @@ function refugios_customize_register($wp_customize)
 
     $contact_fields = [
         'refugios_address' => ['label' => 'Dirección', 'default' => 'Calle de los Libros 42, Ciudad'],
-        'refugios_hours' => ['label' => 'Horario', 'default' => 'Lunes a sábado: 10:00–19:00 / Domingos: 12:00–18:00 (cada 15 días)'],
+        'refugios_hours' => ['label' => 'Horario', 'default' => 'Lunes a sábado: 10:00–19:00'],
         'refugios_footer_tagline' => ['label' => 'Tagline del footer', 'default' => 'Un espacio para la pausa.'],
         'refugios_phone' => ['label' => 'Teléfono / WhatsApp', 'default' => '+1 (555) 123-4567'],
         'refugios_email' => ['label' => 'Email', 'default' => 'hola@refugios.com'],
