@@ -740,12 +740,12 @@ function refugios_seo_head() {
                             'itemCondition' => 'https://schema.org/NewCondition',
                             'priceValidUntil' => gmdate('Y-m-d', strtotime('+3 months')),
                             'seller'        => ['@id' => $site_url . '#organization'],
-                            // Envío estándar $12.000 a toda Colombia (gratis desde $150.000)
+                            // Envío nacional $20.000; en Antioquia $15.000 (gratis desde $150.000)
                             'shippingDetails' => [
                                 '@type' => 'OfferShippingDetails',
                                 'shippingRate' => [
                                     '@type' => 'MonetaryAmount',
-                                    'value' => 12000,
+                                    'value' => 20000,
                                     'currency' => 'COP',
                                 ],
                                 'shippingDestination' => [
