@@ -90,6 +90,11 @@ add_filter('woocommerce_checkout_fields', function ($campos) {
                 $campos[$grupo][$id] = array_merge($campos[$grupo][$id], $reglas);
             }
         }
+        // Con estas clases el editor de campos reescribe el letrero como "(opcional)".
+        $ciudad = $grupo . '_city';
+        if (isset($campos[$grupo][$ciudad]['class'])) {
+            $campos[$grupo][$ciudad]['class'] = array_values(array_diff((array) $campos[$grupo][$ciudad]['class'], ['thwcfd-optional', 'thwcfd-required']));
+        }
     }
     return $campos;
 }, PHP_INT_MAX);
@@ -105,6 +110,7 @@ add_filter('woocommerce_redirect_single_search_result', '__return_false');
 add_action('wp_head', function () {
     ?>
 <style id="refugios-compra" data-no-optimize="1">
+#billing_city_field label .required~.required,#shipping_city_field label .required~.required{display:none!important}
 @media(max-width:600px){
 html .woocommerce ul.products.products.products.products{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:.75rem!important;padding:0!important}
 html .woocommerce ul.products.products.products.products li.product.refugios-product-card{width:100%!important;min-width:0;margin:0!important;min-height:0}
