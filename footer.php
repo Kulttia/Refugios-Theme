@@ -58,6 +58,7 @@ echo '<span>' . esc_html(mb_substr($blog_name, 0, 1)) . '</span>'
                         </li>
                         <li><a href="<?php echo esc_url(home_url('/libros-leidos/')); ?>"><?php esc_html_e('Libros Leídos', 'refugios'); ?></a></li>
                         <li><a href="<?php echo esc_url(home_url('/pedidos-especiales/')); ?>"><?php esc_html_e('Pedidos Especiales', 'refugios'); ?></a></li>
+                        <li><a href="<?php echo esc_url(home_url('/politicas-de-envio-y-devolucion/')); ?>"><?php esc_html_e('Envíos y Devoluciones', 'refugios'); ?></a></li>
                         <?php if (function_exists('wc_get_page_permalink')): ?>
                         <li><a href="<?php echo esc_url(wc_get_page_permalink('cart')); ?>"><?php esc_html_e('Carrito', 'refugios'); ?></a></li>
                         <?php
@@ -126,8 +127,8 @@ endif; ?>
                         <a href="<?php echo esc_url(home_url('/terminos-y-condiciones/')); ?>">
                             <?php esc_html_e('Términos y Condiciones', 'refugios'); ?>
                         </a>
-                        <a href="<?php echo esc_url(home_url('/preguntas-frecuentes/')); ?>">
-                            <?php esc_html_e('FAQ', 'refugios'); ?>
+                        <a href="<?php echo esc_url(home_url('/politica-de-tratamiento-de-datos/')); ?>">
+                            <?php esc_html_e('Tratamiento de Datos', 'refugios'); ?>
                         </a>
                     </nav>
                 </div>
