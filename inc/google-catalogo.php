@@ -90,6 +90,7 @@ function refugios_google_catalogo()
     $productos = wc_get_products([
         'status'     => 'publish',
         'visibility' => 'catalog',
+        'stock_status' => 'instock',
         'type'       => 'simple',
         'limit'      => -1,
         'orderby'    => 'ID',

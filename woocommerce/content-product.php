@@ -69,7 +69,7 @@ $wa_url = 'https://wa.me/' . $clean_phone . '?text=' . rawurlencode('Hola, me in
                     </a>
                 <?php else: ?>
                     <a href="<?php echo esc_url($link); ?>" class="refugios-card-buy">
-                        <?php esc_html_e('Ver libro', 'refugios'); ?>
+                        <?php echo $product->is_in_stock() ? esc_html__('Ver libro', 'refugios') : esc_html__('Agotado', 'refugios'); ?>
                     </a>
                 <?php endif; ?>
                 <a href="<?php echo esc_url($wa_url); ?>" class="refugios-card-wa"

@@ -1256,6 +1256,10 @@ add_action('template_redirect', 'refugios_media_cleanup');
  */
 function refugios_trust_strip()
 {
+    global $product;
+    if ($product instanceof WC_Product && !$product->is_in_stock()) {
+        return; // nada que pagar: inc/agotados.php pone otra caja
+    }
     ?>
     <div class="refugios-trust">
         <div class="refugios-trust__item">
@@ -2722,3 +2726,4 @@ require_once get_template_directory() . '/inc/devoluciones-politica.php';
 require_once get_template_directory() . '/inc/agentes.php';
 require_once get_template_directory() . '/inc/google-catalogo.php';
 require_once get_template_directory() . '/inc/rendimiento.php';
+require_once get_template_directory() . '/inc/agotados.php';

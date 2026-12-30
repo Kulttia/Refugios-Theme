@@ -173,6 +173,9 @@ function refugios_seo_descripcion_ficha($descripcion)
         return $descripcion;
     }
     $nombre = trim(preg_replace('/ \| Refugios$/u', '', refugios_seo_titulo_producto($product)), ' .');
+    if (!$product->is_in_stock()) {
+        return $nombre . '. Agotado por ahora en Refugios, librería en Itagüí. Escríbenos por WhatsApp y te ayudamos a conseguirlo.';
+    }
     $texto = $nombre . '. Cómpralo en Refugios, librería en Itagüí. Envío a toda Colombia, gratis desde $150.000';
     return $texto . (mb_strlen($texto) <= 125 ? ', o recógelo en la tienda.' : '.');
 }
