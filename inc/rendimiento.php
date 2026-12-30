@@ -163,57 +163,78 @@ add_action('wp_enqueue_scripts', function () {
  */
 add_filter('litespeed_optm_js_defer_exc', function ($excluidos) {
     $ruta = trailingslashit((string) wp_parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH));
-    $tienda = function_exists('wc_get_page_permalink')
-        ? trailingslashit((string) wp_parse_url(wc_get_page_permalink('shop'), PHP_URL_PATH))
-        : '';
-    if ($ruta !== '/' && ($tienda === '' || $tienda === '/' || strpos($ruta, $tienda) !== 0)) {
+    $vitrinas = [];
+    if (function_exists('wc_get_page_permalink')) {
+        $vitrinas[] = trailingslashit((string) wp_parse_url(wc_get_page_permalink('shop'), PHP_URL_PATH));
+        $vitrinas[] = '/' . trim(wc_get_permalink_structure()['category_rewrite_slug'], '/') . '/';
+    }
+    $es_vitrina = $ruta === '/';
+    foreach ($vitrinas as $vitrina) {
+        $es_vitrina = $es_vitrina || ($vitrina !== '/' && strpos($ruta, $vitrina) === 0);
+    }
+    if (!$es_vitrina) {
         return $excluidos;
     }
     return array_values(array_diff((array) $excluidos, ['jquery.js', 'jquery.min.js']));
 }, 20);
 
 /**
- * CSS mínimo de la portada (assets/css/portada.min.css, lo genera scripts/portada-css.js).
- * Empieza con la huella de la style.css de la que salió: si no coincide con la actual,
- * devuelve vacío y la portada carga style.css como siempre, sin arriesgar el diseño.
+ * CSS mínimo de la portada y de la tienda (assets/css/*.min.css, los genera scripts/css-minimo.js).
+ * Cada uno empieza con la huella de las hojas de las que salió: si no coincide con las
+ * actuales, devuelve vacío y la página las carga como siempre, sin arriesgar el diseño.
  */
-function refugios_css_portada()
+function refugios_css_minimo()
 {
     static $css = null;
     if ($css !== null) {
         return $css;
     }
     $css = '';
-    $minimo = @file_get_contents(get_template_directory() . '/assets/css/portada.min.css');
-    $completo = @file_get_contents(get_template_directory() . '/style.css');
-    if ($minimo && $completo && strpos($minimo, '/*' . md5(str_replace("\r\n", "\n", $completo)) . '*/') === 0) {
+    if (!refugios_es_vitrina()) {
+        return $css;
+    }
+    $hojas = [get_template_directory() . '/style.css'];
+    if (!is_front_page()) {
+        $woo = WC()->plugin_path() . '/assets/css/';
+        array_unshift($hojas, $woo . 'woocommerce-layout.css', $woo . 'woocommerce-smallscreen.css', $woo . 'woocommerce.css');
+    }
+    $completo = '';
+    foreach ($hojas as $hoja) {
+        $completo .= str_replace("\r\n", "\n", (string) @file_get_contents($hoja));
+    }
+    $minimo = @file_get_contents(get_template_directory() . '/assets/css/' . (is_front_page() ? 'portada' : 'tienda') . '.min.css');
+    if ($minimo && strpos($minimo, '/*' . md5($completo) . '*/') === 0) {
         $css = substr($minimo, 36);
     }
     return $css;
 }
 
 /**
- * En la portada el CSS mínimo va dentro de la página y style.css llega después sin
- * frenar el dibujo. Al llegar reemplaza al mínimo: el diseño final es siempre el suyo.
+ * En esas páginas el CSS mínimo va dentro de la página y las hojas completas llegan
+ * después sin frenar el dibujo. Cuando están todas, el mínimo se va: el diseño final
+ * es siempre el de ellas.
  */
 add_filter('style_loader_tag', function ($tag, $nombre) {
-    if (is_admin() || !in_array($nombre, ['refugios-style-v5', 'refugios-tailwind'], true) || !is_front_page() || refugios_css_portada() === '') {
+    $tardias = ['refugios-style-v5', 'woocommerce-layout', 'woocommerce-smallscreen', 'woocommerce-general'];
+    if (is_admin() || !in_array($nombre, array_merge($tardias, ['refugios-tailwind']), true) || refugios_css_minimo() === '') {
         return $tag;
     }
     if ($nombre === 'refugios-tailwind') {
         $tailwind = @file_get_contents(get_template_directory() . '/assets/css/tailwind.min.css');
         return $tailwind ? '<style id="refugios-tailwind-css" data-no-optimize="1">' . $tailwind . "</style>\n" : $tag;
     }
-    $tarde = preg_replace(
-        '/media=([\'"])all\1/',
-        'media="print" onload="this.onload=null;this.media=\'all\';var m=document.getElementById(\'refugios-portada-css\');m&&m.remove()"',
-        $tag,
-        1,
-        $cambios
-    );
+    if (strpos($tag, 'data-no-optimize') === false) {
+        $tag = str_replace('<link ', '<link data-no-optimize="1" data-optimized="0" ', $tag);
+    }
+    $al_llegar = "this.onload=null;this.media=this.dataset.media;this.dataset.lista=1;"
+        . "var d=document,m=d.getElementById('refugios-minimo-css');"
+        . "m&&d.querySelector('#refugios-style-v5-css[data-lista]')&&!d.querySelector('link[data-media]:not([data-lista])')&&m.remove()";
+    $tarde = preg_replace('/media=([\'"])(.*?)\1/', 'media="print" data-media="$2" onload="' . $al_llegar . '"', $tag, 1, $cambios);
     if (!$cambios) {
         return $tag;
     }
-    return '<style id="refugios-portada-css" data-no-optimize="1">' . refugios_css_portada() . "</style>\n"
-        . $tarde . '<noscript>' . trim($tag) . "</noscript>\n";
+    $minimo = $nombre === 'refugios-style-v5'
+        ? '<style id="refugios-minimo-css" data-no-optimize="1">' . refugios_css_minimo() . "</style>\n"
+        : '';
+    return $minimo . $tarde . '<noscript>' . trim($tag) . "</noscript>\n";
 }, 30, 2);
