@@ -6,7 +6,7 @@
   "scripts": {
     "build:css": "tailwindcss -i assets/css/tailwind.src.css -o assets/css/tailwind.min.css --minify",
     "watch:css": "tailwindcss -i assets/css/tailwind.src.css -o assets/css/tailwind.min.css --watch",
-    "build:portada": "node scripts/portada-css.js"
+    "build:minimo": "node scripts/css-minimo.js"
   },
   "repository": {
     "type": "git",

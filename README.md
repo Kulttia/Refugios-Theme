@@ -20,7 +20,7 @@ npm run watch:css   # recompila al editar plantillas
 
 Si agregas o cambias clases Tailwind en archivos `.php`, corre `npm run build:css` y commitea el `tailwind.min.css` resultante — el servidor no compila nada.
 
-Después de cada cambio en `style.css` o en la portada, corre `npm run build:portada` y commitea `assets/css/portada.min.css`: es el CSS mínimo con que la portada dibuja primero. Lee la portada publicada en refugios.co; si le agregaste clases nuevas, córrelo otra vez después de publicar. Si se olvida, la portada carga `style.css` como antes: se ve igual, solo más lenta.
+Después de cada cambio en `style.css`, en la portada o en la tienda, y al actualizar WooCommerce, corre `npm run build:minimo` y commitea `assets/css/portada.min.css` y `assets/css/tienda.min.css`: son el CSS mínimo con que esas páginas dibujan primero. El comando lee las páginas publicadas en refugios.co; si agregaste clases nuevas, córrelo otra vez después de publicar. Si se olvida, las páginas cargan sus hojas completas como antes: se ven igual, solo más lentas.
 
 ## Deploy
 
