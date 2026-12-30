@@ -43,7 +43,14 @@ function refugios_ga4_json($datos)
     return wp_json_encode($datos, JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE);
 }
 
-/** data-no-*: LiteSpeed retrasa el JS hasta la primera interacción y perdería visitas. */
+/**
+ * La cola de eventos se crea de inmediato, pero gtag.js (pesado) se descarga
+ * cuando la página ya cargó o en la primera interacción, lo que pase antes.
+ * Los eventos esperan en la cola. En el pago se carga de una vez para no
+ * perder una compra. Quien se va antes de que cargue la página no se cuenta.
+ *
+ * data-no-*: que LiteSpeed no retrase estos scripts por su cuenta.
+ */
 function refugios_ga4_head()
 {
     if (!refugios_ga4_activo()) {
@@ -58,9 +65,21 @@ function refugios_ga4_head()
     } elseif (is_singular('mailpoet_page')) {
         $config['page_location'] = home_url('/suscripcion/');
     }
+    $de_una = function_exists('is_checkout') && is_checkout();
     ?>
-<script async src="https://www.googletagmanager.com/gtag/js?id=<?php echo esc_attr(REFUGIOS_GA4_ID); ?>" data-no-optimize="1" data-no-defer="1"></script>
-<script data-no-optimize="1" data-no-defer="1">window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','<?php echo esc_js(REFUGIOS_GA4_ID); ?>',Object.assign({page_referrer:document.referrer.split('?')[0]},<?php echo refugios_ga4_json((object) $config); // phpcs:ignore ?>));</script>
+<script data-no-optimize="1" data-no-defer="1">window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','<?php echo esc_js(REFUGIOS_GA4_ID); ?>',Object.assign({page_referrer:document.referrer.split('?')[0]},<?php echo refugios_ga4_json((object) $config); // phpcs:ignore ?>));
+(function(w,d){
+  var hecho=0,ev=['pointerdown','touchstart','keydown','scroll'];
+  function cargar(){
+    if(hecho)return;hecho=1;
+    ev.forEach(function(e){w.removeEventListener(e,cargar);});
+    var s=d.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id=<?php echo esc_js(REFUGIOS_GA4_ID); ?>';d.head.appendChild(s);
+  }
+  if(<?php echo $de_una ? 'true' : 'false'; ?>)return cargar();
+  ev.forEach(function(e){w.addEventListener(e,cargar,{passive:true});});
+  function luego(){setTimeout(cargar,1500);}
+  if(d.readyState==='complete')luego();else w.addEventListener('load',luego);
+})(window,document);</script>
     <?php
 }
 add_action('wp_head', 'refugios_ga4_head', 2);
