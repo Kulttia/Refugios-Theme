@@ -140,10 +140,17 @@ add_action('wp_enqueue_scripts', function () {
     }
 }, 100);
 
-/** jQuery tampoco detiene el dibujo: en estas páginas nada lo usa antes de tiempo. */
+/**
+ * jQuery tampoco detiene el dibujo: en estas páginas nada lo usa antes de tiempo.
+ * LiteSpeed pregunta antes de que WordPress sepa qué página es, por eso se mira la dirección.
+ */
 add_filter('litespeed_optm_js_defer_exc', function ($excluidos) {
-    if (!refugios_es_vitrina()) {
+    $ruta = trailingslashit((string) wp_parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH));
+    $tienda = function_exists('wc_get_page_permalink')
+        ? trailingslashit((string) wp_parse_url(wc_get_page_permalink('shop'), PHP_URL_PATH))
+        : '';
+    if ($ruta !== '/' && ($tienda === '' || $tienda === '/' || strpos($ruta, $tienda) !== 0)) {
         return $excluidos;
     }
     return array_values(array_diff((array) $excluidos, ['jquery.js', 'jquery.min.js']));
-});
+}, 20);
