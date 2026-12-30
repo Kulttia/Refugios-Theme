@@ -255,3 +255,23 @@ add_filter('style_loader_tag', function ($tag, $nombre) {
         : '';
     return $minimo . $tarde . '<noscript>' . trim($tag) . "</noscript>\n";
 }, 30, 2);
+
+/**
+ * La dirección de cada hoja de estilos lleva una huella de su contenido. El navegador
+ * guarda estos archivos un año y LiteSpeed les quita el "?ver=" (prioridad 999): sin la
+ * huella, quien ya visitó el sitio seguía viendo los estilos anteriores.
+ */
+function refugios_huella_en_url($url)
+{
+    $base = content_url('/');
+    if (is_admin() || !is_string($url) || strpos($url, $base) !== 0) {
+        return $url;
+    }
+    $archivo = WP_CONTENT_DIR . '/' . substr(strtok($url, '?'), strlen($base));
+    $huella = is_file($archivo) ? md5_file($archivo) : false;
+    return $huella ? add_query_arg('ver', substr($huella, 0, 10), $url) : $url;
+}
+add_filter('style_loader_src', 'refugios_huella_en_url', 1000);
+add_filter('script_loader_src', function ($url, $nombre) {
+    return $nombre === 'refugios-main-v5' ? refugios_huella_en_url($url) : $url;
+}, 1000, 2);
