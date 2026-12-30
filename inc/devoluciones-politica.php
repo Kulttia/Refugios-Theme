@@ -27,6 +27,7 @@ function refugios_politica_devoluciones()
 <p>No aplica a productos perecederos, personalizados ni a los demás que exceptúa la ley.</p>
 <h3 class="h4">2. Garantía (llegó defectuoso, dañado o equivocado)</h3>
 <p>Escríbenos dentro de los <strong>30 días calendario</strong> siguientes a la entrega, con fotos y tu número de pedido. Reparamos el producto o, si no es posible, lo cambiamos o te devolvemos el dinero. Refugios paga el transporte.</p>
+<p>Los <strong>libros usados</strong> se venden sin garantía.</p>
 <h3 class="h4">3. Reversión del pago</h3>
 <p>Si pagaste por medios electrónicos y hubo fraude, una operación que no solicitaste, un producto que no llegó, que no corresponde o que está defectuoso, puedes pedir la reversión. Tienes 5 días hábiles desde que conociste el hecho para presentar la queja a Refugios y avisar a tu banco o al emisor del medio de pago.</p>
 <h3 class="h4">4. Contacto</h3>
@@ -44,6 +45,12 @@ function refugios_politica_devoluciones()
 function refugios_politica_en_contenido($html)
 {
     $nueva = refugios_politica_devoluciones();
+    // El texto guardado en WordPress trae un horario viejo; el oficial es uno solo.
+    $html = preg_replace(
+        '/de lunes a s[áa]bado de 9\s*am a 5\s*pm y domingos y festivos de 9\s*am a 4\s*pm/iu',
+        'de lunes a sábado de 10 am a 7 pm',
+        $html
+    ) ?? $html;
     if (!preg_match('/<p[^>]*>\s*<(b|strong)>\s*Pol[ií]ticas de devoluci[oó]n o cambio/iu', $html, $m, PREG_OFFSET_CAPTURE)) {
         return $html . $nueva;
     }
