@@ -131,6 +131,53 @@ function refugios_seo_descripcion($descripcion)
 }
 add_filter('rank_math/frontend/description', 'refugios_seo_descripcion', 20);
 
+/** Textos escritos a mano (inc/seo-textos.php) para la página que se está viendo: [título, descripción]. */
+function refugios_seo_textos_pagina()
+{
+    static $textos = null;
+    if ($textos === null) {
+        $textos = require get_template_directory() . '/inc/seo-textos.php';
+    }
+    if (is_search() || is_paged() || is_404()) {
+        return [null, null];
+    }
+    $ruta = trailingslashit((string) wp_parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH));
+    return $textos[$ruta] ?? [null, null];
+}
+add_filter('rank_math/frontend/title', function ($titulo) {
+    return refugios_seo_textos_pagina()[0] ?? $titulo;
+}, 40);
+add_filter('rank_math/frontend/description', function ($descripcion) {
+    return refugios_seo_textos_pagina()[1] ?? $descripcion;
+}, 40);
+
+/** ¿Empieza saludando en vez de decir de qué trata? ("En Refugios sabemos que…", "¡Oh, la magia…") */
+function refugios_seo_es_relleno($texto)
+{
+    return mb_stripos(mb_substr($texto, 0, 100), 'Refugios') !== false
+        || preg_match('/^(¡?(Oh|Ah|Ay|Hola|Qué alegría|Bienvenid|Amantes)\b'
+            . '|(Queridos|Amigos) lectores|Prepárense|Adéntrense|Hay libros'
+            . '|En el corazón de (la vida|la literatura|la cotidianidad|la experiencia|cada|nuestr)'
+            . '|(Desde|En|Entre) (los|las|nuestros|nuestras) (estantes|estanterías|anaqueles|repisas)'
+            . '|En el torbellino|Creo que hay|No conozco)/iu', $texto) === 1;
+}
+
+/** Fichas que abren con relleno: Google muestra título, autor y envío en vez del saludo. */
+function refugios_seo_descripcion_ficha($descripcion)
+{
+    if (!is_singular('product') || !refugios_seo_es_relleno(trim((string) $descripcion))) {
+        return $descripcion;
+    }
+    $product = wc_get_product(get_queried_object_id());
+    if (!$product) {
+        return $descripcion;
+    }
+    $nombre = trim(preg_replace('/ \| Refugios$/u', '', refugios_seo_titulo_producto($product)), ' .');
+    $texto = $nombre . '. Cómpralo en Refugios, librería en Itagüí. Envío a toda Colombia, gratis desde $150.000';
+    return $texto . (mb_strlen($texto) <= 125 ? ', o recógelo en la tienda.' : '.');
+}
+add_filter('rank_math/frontend/description', 'refugios_seo_descripcion_ficha', 30);
+
 /**
  * El tema ya publica los datos del libro (autor, ISBN, envío, devoluciones).
  * Rank Math agregaba otro Product más pobre y Google veía dos por página.
