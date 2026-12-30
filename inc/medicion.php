@@ -106,8 +106,10 @@ function refugios_ga4_footer()
   });
   function agregar(i){var d={currency:'COP',value:(i.price||0)*i.quantity,items:[i]};pendientes.push(d);enviar('add_to_cart',d);}
   document.addEventListener('submit',function(e){
-    if(!actual||!e.target.matches('form.cart'))return;
-    var q=e.target.querySelector('[name="quantity"]'),i=Object.assign({},actual);
+    var item=e.target.matches('form.cart')?actual:null;
+    if(e.target.dataset.gaItem){try{item=JSON.parse(e.target.dataset.gaItem);}catch(x){}}
+    if(!item)return;
+    var q=e.target.querySelector('[name="quantity"]'),i=Object.assign({},item);
     i.quantity=Math.max(1,parseInt(q&&q.value,10)||1);agregar(i);
   });
   document.addEventListener('click',function(e){
