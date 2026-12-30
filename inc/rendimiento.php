@@ -101,3 +101,49 @@ add_action('wp_footer', function () {
     </script>
     <?php
 }, 100);
+
+/** Portada, tienda y categorías: páginas que solo muestran libros y el botón "Comprar". */
+function refugios_es_vitrina()
+{
+    return is_front_page() || (function_exists('is_shop') && (is_shop() || is_product_taxonomy()));
+}
+
+/**
+ * Estilos y programas de plugins que no pintan nada en esas páginas (descuentos,
+ * lista de deseos, Addi, buscador de AWS y una segunda copia de Font Awesome).
+ */
+function refugios_aligerar_vitrina()
+{
+    if (is_admin() || !refugios_es_vitrina()) {
+        return;
+    }
+    $estilos = [
+        'wdp_cart-summary', 'wdp_pricing-table', 'wdp_deals-table', 'jquery-selectBox',
+        'woocommerce_prettyPhoto_css', 'yith-wcwl-main', 'widget-addi-style', 'aws-style',
+        'font-awesome', 'wp-block-library',
+    ];
+    if (is_front_page()) {
+        array_push($estilos, 'woocommerce-layout', 'woocommerce-smallscreen', 'woocommerce-general');
+    }
+    array_map('wp_dequeue_style', $estilos);
+    array_map('wp_dequeue_script', [
+        'jquery-selectBox', 'wc-prettyPhoto', 'jquery-yith-wcwl', 'widget-addi', 'aws-script', 'wdp_deals',
+    ]);
+}
+add_action('wp_print_styles', 'refugios_aligerar_vitrina', 100);
+add_action('wp_print_footer_scripts', 'refugios_aligerar_vitrina', 1);
+
+/** Los textos para lectores de pantalla se ocultaban con los estilos que acabamos de quitar. */
+add_action('wp_enqueue_scripts', function () {
+    if (refugios_es_vitrina()) {
+        wp_add_inline_style('refugios-style-v5', '.screen-reader-text{border:0;clip-path:inset(50%);height:1px;width:1px;margin:-1px;overflow:hidden;padding:0;position:absolute!important;word-wrap:normal!important}');
+    }
+}, 100);
+
+/** jQuery tampoco detiene el dibujo: en estas páginas nada lo usa antes de tiempo. */
+add_filter('litespeed_optm_js_defer_exc', function ($excluidos) {
+    if (!refugios_es_vitrina()) {
+        return $excluidos;
+    }
+    return array_values(array_diff((array) $excluidos, ['jquery.js', 'jquery.min.js']));
+});
