@@ -342,9 +342,10 @@
             .catch(() => { });
     }
 
-    // Update on WooCommerce custom events
-    document.body.addEventListener('added_to_cart', updateCartCount);
-    document.body.addEventListener('removed_from_cart', updateCartCount);
+    // Son eventos de jQuery: addEventListener no los recibe
+    if (window.jQuery) {
+        window.jQuery(document.body).on('added_to_cart removed_from_cart updated_cart_totals wc_cart_emptied', updateCartCount);
+    }
 
     /* =========================================================
        9. BOOK CARDS — hover border colour via CSS already
