@@ -38,7 +38,7 @@ $wa_url = 'https://wa.me/' . $clean_phone . '?text=' . rawurlencode('Hola, me in
         <?php if (function_exists('refugios_bm_sello') && refugios_bm_sello($product)): ?>
             <span class="bm-flag" title="<?php esc_attr_e('Booketmanía: lleva 3 y el de menor valor sale gratis', 'refugios'); ?>">3x2</span>
         <?php endif; ?>
-        <?php echo $product->get_image('large'); ?>
+        <?php echo $product->get_image('large', ['sizes' => '(max-width: 640px) 42vw, 240px']); ?>
     </a>
 
     <div class="refugios-product-card__content">

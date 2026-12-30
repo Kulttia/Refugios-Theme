@@ -157,7 +157,7 @@ if (!empty($featured_products)): ?>
 
                             <a href="<?php echo esc_url($permalink); ?>" class="refugios-product-card__media" aria-hidden="true" tabindex="-1">
         <?php if ($product->is_on_sale()) { echo wp_kses_post(apply_filters('woocommerce_sale_flash', '<span class="onsale">' . esc_html__('¡Oferta!', 'refugios') . '</span>', null, $product)); } ?>
-                                <?php echo $product->get_image('large'); ?>
+                                <?php echo $product->get_image('large', ['sizes' => '(max-width: 640px) 80vw, 300px']); ?>
                             </a>
 
                             <div class="refugios-product-card__content">
@@ -325,7 +325,7 @@ $pausa_img = get_theme_mod('refugios_pausa_image',
                     <p class="section-label"><?php esc_html_e('Lecturas Recientes', 'refugios'); ?></p>
                     <h2 class="h2"><?php esc_html_e('Del Blog', 'refugios'); ?></h2>
                 </div>
-                <a href="<?php echo esc_url(home_url('/blog')); ?>"
+                <a href="<?php echo esc_url(home_url('/blog/')); ?>"
                    class="btn btn-secondary"
                    id="ver-blog-btn">
                     <?php esc_html_e('Ir al Blog', 'refugios'); ?>
@@ -460,7 +460,7 @@ endif; ?>
                 </div>
 
                 <div style="margin-top: 2rem;">
-                    <a href="<?php echo esc_url(home_url('/contacto')); ?>"
+                    <a href="<?php echo esc_url(home_url('/contacto/')); ?>"
                        class="btn btn-teal"
                        id="contacto-cta-btn"
                        style="border-color: var(--color-amber);">

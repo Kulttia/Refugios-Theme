@@ -57,9 +57,16 @@ function refugios_md_texto($html)
     return trim(preg_replace(['/[^\S\n]+/u', '/ ?\n ?/', '/\n{2,}/'], [' ', "\n", "\n\n"], $texto));
 }
 
-function refugios_md_libro($producto)
+/** Una libreta o un llavero no tienen autor. */
+function refugios_md_autor($producto)
 {
     $autor = refugios_seo_autor(refugios_get_product_author($producto));
+    return $autor === 'Autor desconocido' ? '' : $autor;
+}
+
+function refugios_md_libro($producto)
+{
+    $autor = refugios_md_autor($producto);
     return sprintf(
         '- [%s](%s)%s: $%s COP',
         str_replace(['[', ']'], ['\[', '\]'], refugios_md_texto($producto->get_name())),
@@ -108,7 +115,7 @@ function refugios_md_portada()
 
 function refugios_md_producto($producto)
 {
-    $autor = refugios_seo_autor(refugios_get_product_author($producto));
+    $autor = refugios_md_autor($producto);
     $gtin = refugios_gtin13($producto->get_sku());
     $datos = array_filter([
         $autor ? '- Autor: ' . $autor : '',
