@@ -20,6 +20,8 @@ if (function_exists('wc_get_products') && $query) {
         'limit' => 24,
         'orderby' => 'relevance',
     ]);
+    // Primero lo que se puede comprar; los agotados, al final.
+    usort($productos, fn($a, $b) => (int) $b->is_in_stock() <=> (int) $a->is_in_stock());
 }
 
 /* Artículos del blog, excluyendo productos */
