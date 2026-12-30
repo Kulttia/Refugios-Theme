@@ -780,12 +780,12 @@ function refugios_seo_head() {
                                     ],
                                 ],
                             ],
-                            // Ley de retracto colombiana: 5 días hábiles
+                            // Mismo plazo que la página de políticas (inc/devoluciones-politica.php)
                             'hasMerchantReturnPolicy' => [
                                 '@type' => 'MerchantReturnPolicy',
                                 'applicableCountry' => 'CO',
                                 'returnPolicyCategory' => 'https://schema.org/MerchantReturnFiniteReturnWindow',
-                                'merchantReturnDays' => 5,
+                                'merchantReturnDays' => REFUGIOS_RETRACTO_DIAS,
                                 'returnMethod' => 'https://schema.org/ReturnByMail',
                                 'returnFees' => 'https://schema.org/ReturnFeesCustomerResponsibility',
                             ],
@@ -2732,3 +2732,4 @@ require_once get_template_directory() . '/inc/mailpoet-marca.php';
 require_once get_template_directory() . '/inc/seo.php';
 require_once get_template_directory() . '/inc/medicion.php';
 require_once get_template_directory() . '/inc/compra.php';
+require_once get_template_directory() . '/inc/devoluciones-politica.php';
