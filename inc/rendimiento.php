@@ -77,6 +77,23 @@ add_action('wp_head', function () {
 }, 1);
 
 /**
+ * Íconos de Font Awesome 6 sin detener el primer dibujo. scripts/iconos.py deja en
+ * assets/ solo los que usa el sitio; cualquier otro lo pide el navegador a cdnjs.
+ */
+function refugios_iconos()
+{
+    $hoja = glob(get_template_directory() . '/assets/css/iconos-*.css');
+    $url = $hoja
+        ? get_template_directory_uri() . '/assets/css/' . basename($hoja[0])
+        : 'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css';
+    printf(
+        '<link rel="stylesheet" href="%1$s" media="print" onload="this.media=\'all\'" data-no-optimize="1" data-optimized="0">' . "\n"
+        . '    <noscript><link rel="stylesheet" href="%1$s" data-no-optimize="1" data-optimized="0"></noscript>' . "\n",
+        esc_url($url)
+    );
+}
+
+/**
  * Los simuladores de cuotas (Addi y Sistecrédito) pesan más de 3 MB y frenaban la
  * portada del libro. Cargan con el primer gesto del visitante o a los 6 segundos.
  */

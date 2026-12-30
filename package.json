@@ -6,7 +6,8 @@
   "scripts": {
     "build:css": "tailwindcss -i assets/css/tailwind.src.css -o assets/css/tailwind.min.css --minify",
     "watch:css": "tailwindcss -i assets/css/tailwind.src.css -o assets/css/tailwind.min.css --watch",
-    "build:minimo": "node scripts/css-minimo.js"
+    "build:minimo": "node scripts/css-minimo.js",
+    "build:iconos": "python scripts/iconos.py"
   },
   "repository": {
     "type": "git",
