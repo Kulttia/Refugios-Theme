@@ -95,6 +95,9 @@ function refugios_seo_titulo($titulo)
     if (function_exists('is_shop') && is_shop() && !is_search() && !is_paged()) {
         return 'Comprar libros en línea en Colombia | Refugios';
     }
+    if (is_page('destacado')) {
+        return 'Libro destacado y su historia | Refugios';
+    }
     if (is_singular('product')) {
         // Un título escrito a mano en Rank Math manda.
         if (get_post_meta(get_queried_object_id(), 'rank_math_title', true)) {
@@ -120,6 +123,9 @@ function refugios_seo_descripcion($descripcion)
     }
     if (function_exists('is_shop') && is_shop() && !is_search()) {
         return 'Libros elegidos por libreros: novela, ensayo, infantil, bienestar y más. Envío a toda Colombia, gratis desde $150.000, o recógelos en Itagüí.';
+    }
+    if (is_page('destacado')) {
+        return 'La historia detrás del libro destacado de Refugios. Conócela y llévate el libro a casa, con envío a toda Colombia.';
     }
     return $descripcion;
 }

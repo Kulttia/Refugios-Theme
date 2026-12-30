@@ -161,7 +161,7 @@ get_header(); ?>
                     <h3 style="font-family: var(--font-serif); font-size: 1.5rem; margin-bottom: 0.75rem;">
                         <?php esc_html_e('¿Tienes preguntas?', 'refugios'); ?>
                     </h3>
-                    <a href="<?php echo esc_url(home_url('/contacto')); ?>"
+                    <a href="<?php echo esc_url(home_url('/contacto/')); ?>"
                        class="btn btn-primary"
                        id="legal-contact-btn">
                         <?php esc_html_e('Contáctanos', 'refugios'); ?>

@@ -600,9 +600,9 @@ function refugios_footer_fallback()
 {
     $pages = [
         __('Tienda Refugios', 'refugios') => '/tienda-refugios',
-        __('Blog', 'refugios') => '/blog',
+        __('Blog', 'refugios') => '/blog/',
         __('Quiénes Somos', 'refugios') => '/quienes-somos',
-        __('Contacto', 'refugios') => '/contacto',
+        __('Contacto', 'refugios') => '/contacto/',
     ];
     echo '<ul class="footer-links">';
     foreach ($pages as $label => $slug) {
@@ -2734,3 +2734,5 @@ require_once get_template_directory() . '/inc/medicion.php';
 require_once get_template_directory() . '/inc/compra.php';
 require_once get_template_directory() . '/inc/devoluciones-politica.php';
 require_once get_template_directory() . '/inc/agentes.php';
+require_once get_template_directory() . '/inc/google-catalogo.php';
+require_once get_template_directory() . '/inc/rendimiento.php';
