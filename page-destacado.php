@@ -23,6 +23,7 @@ $price_html = '';
 $cart_url = '';
 $buy_link = function_exists('wc_get_page_permalink') ? wc_get_page_permalink('shop') : home_url('/');
 $can_buy = false;
+$ga_item = '';
 
 if (function_exists('wc_get_product')) {
     // Stage 1: Try exact product_id if set in JSON config
@@ -90,6 +91,8 @@ if (function_exists('wc_get_product')) {
         // responde 429 a los enlaces ?add-to-cart=ID.
         $cart_url = wc_get_cart_url();
         $can_buy = $product->is_type('simple') && $product->is_purchasable() && $product->is_in_stock();
+        // Antes de get_header(): ahí WooCommerce borra la variable global $product.
+        $ga_item = function_exists('refugios_ga4_item') ? wp_json_encode(refugios_ga4_item($product)) : '';
         // Agotado o no comprable: el botón lleva a la ficha del libro.
         $buy_link = $product->is_visible() ? $product->get_permalink() : $buy_link;
     }
@@ -325,7 +328,7 @@ get_header();
 
                     <?php if ($can_buy): ?>
                     <form action="<?php echo esc_url($cart_url); ?>" method="post"
-                          <?php if (function_exists('refugios_ga4_item')): ?>data-ga-item="<?php echo esc_attr(wp_json_encode(refugios_ga4_item($product))); ?>"<?php endif; ?>>
+                          data-ga-item="<?php echo esc_attr($ga_item); ?>">
                     <input type="hidden" name="quantity" value="1">
                     <button type="submit" name="add-to-cart" value="<?php echo esc_attr($product_id); ?>"
                     <?php else: ?>
