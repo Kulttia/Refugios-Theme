@@ -152,18 +152,6 @@ function refugios_script_loader_tag($tag, $handle, $src)
 }
 add_filter('script_loader_tag', 'refugios_script_loader_tag', 10, 3);
 
-/**
- * Add resource hints (preconnect) to headers.
- */
-function refugios_resource_hints($urls, $relation_type)
-{
-    if ('preconnect' === $relation_type) {
-        $urls[] = 'https://cdnjs.cloudflare.com';
-    }
-    return $urls;
-}
-add_filter('wp_resource_hints', 'refugios_resource_hints', 10, 2);
-
 /* =========================================================
  3.2 CLEANUP WORDPRESS BLOAT (PageSpeed Boost)
  ========================================================= */
