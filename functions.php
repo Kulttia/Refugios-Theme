@@ -704,6 +704,7 @@ function refugios_seo_head() {
     if (is_singular('product') && $post && function_exists('wc_get_product')) {
         $product = wc_get_product($post->ID);
         if ($product) {
+            $gtin = refugios_gtin13($product->get_sku());
             $schema = [
                 '@context' => 'https://schema.org',
                 '@graph'   => [
@@ -722,12 +723,12 @@ function refugios_seo_head() {
                         '@id'         => get_permalink() . '#product',
                         'name'        => get_the_title(),
                         'author'      => ['@type' => 'Person', 'name' => refugios_seo_autor(refugios_get_product_author($product))],
-                        'isbn'        => $product->get_sku(),
+                        'isbn'        => preg_match('/^97[89]/', (string) $gtin) ? $gtin : null,
                         'description' => wp_strip_all_tags($product->get_description() ?: $product->get_short_description())
                             ?: sprintf('%s, disponible en Refugios, librería y café en Itagüí.', get_the_title()),
                         'sku'         => $product->get_sku(),
                         // El ISBN-13 ES un GTIN-13: cierra el aviso de identificador
-                        'gtin13'      => preg_match('/^97[89]\d{10}$/', (string) $product->get_sku()) ? $product->get_sku() : null,
+                        'gtin13'      => $gtin,
                         'brand'       => ($sello = $product->get_attribute('Sello') ?: $product->get_attribute('Editorial'))
                             ? ['@type' => 'Brand', 'name' => $sello] : null,
                         'image'       => get_the_post_thumbnail_url($post->ID, 'full') ?: '',
@@ -797,9 +798,8 @@ function refugios_seo_head() {
             // Llaveros, libretas o café no son libros: sin autor ni ISBN
             if ($schema['@graph'][1]['author']['name'] === 'Autor desconocido') {
                 unset($schema['@graph'][1]['author']);
-                if (!isset($schema['@graph'][1]['gtin13'])) {
+                if (!isset($schema['@graph'][1]['isbn'])) {
                     $schema['@graph'][1]['@type'] = 'Product';
-                    unset($schema['@graph'][1]['isbn']);
                 }
             }
 

@@ -141,6 +141,23 @@ function refugios_seo_sin_producto_doble($data)
 }
 add_filter('rank_math/json_ld', 'refugios_seo_sin_producto_doble', 99);
 
+/**
+ * Código de barras de 13 dígitos a partir del SKU, o null si no es válido.
+ * Tolera guiones, puntos y prefijos ("978-628-7844-46-9", "PJ9789585653757").
+ */
+function refugios_gtin13($sku)
+{
+    $digitos = preg_replace('/\D/', '', (string) $sku);
+    if (strlen($digitos) !== 13) {
+        return null;
+    }
+    $suma = 0;
+    foreach (str_split($digitos) as $i => $d) {
+        $suma += (int) $d * ($i % 2 ? 3 : 1);
+    }
+    return $suma % 10 === 0 ? $digitos : null;
+}
+
 // El encabezado de woocommerce.php ya trae el H1; el de WooCommerce estaba oculto por CSS.
 add_filter('woocommerce_show_page_title', '__return_false');
 
