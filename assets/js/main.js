@@ -306,6 +306,7 @@
                 const json = await res.json();
                 showMessage(json.mensaje);
                 if (json.ok) {
+                    if (window.gtag) window.gtag('event', 'sign_up', { method: 'newsletter' });
                     form.style.opacity = '0.4';
                     form.style.pointerEvents = 'none';
                     return;

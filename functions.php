@@ -794,6 +794,14 @@ function refugios_seo_head() {
             ];
             // Limpiar los campos opcionales que quedaron nulos
             $schema['@graph'][1] = array_filter($schema['@graph'][1], fn($v) => $v !== null);
+            // Llaveros, libretas o café no son libros: sin autor ni ISBN
+            if ($schema['@graph'][1]['author']['name'] === 'Autor desconocido') {
+                unset($schema['@graph'][1]['author']);
+                if (!isset($schema['@graph'][1]['gtin13'])) {
+                    $schema['@graph'][1]['@type'] = 'Product';
+                    unset($schema['@graph'][1]['isbn']);
+                }
+            }
 
             // Estrellas en Google cuando el libro tiene reseñas
             if ($product->get_review_count() > 0) {
@@ -2717,3 +2725,5 @@ add_filter('body_class', 'refugios_bm_body_class', 20);
 require_once get_template_directory() . '/inc/sueno-2027.php';
 require_once get_template_directory() . '/inc/newsletter.php';
 require_once get_template_directory() . '/inc/mailpoet-marca.php';
+require_once get_template_directory() . '/inc/seo.php';
+require_once get_template_directory() . '/inc/medicion.php';
