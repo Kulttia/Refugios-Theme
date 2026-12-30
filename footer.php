@@ -91,7 +91,7 @@ endif; ?>
 
                     <div class="footer-contact-item">
                         <i class="fa-regular fa-clock" aria-hidden="true"></i>
-                        <span>Medellín, Colombia<br>Lunes a sábado &middot; 10 am &ndash; 7 pm</span>
+                        <span>Itagüí, Antioquia<br>Lunes a sábado &middot; 10 am &ndash; 7 pm</span>
                     </div>
 
                     <div class="footer-contact-item">

@@ -721,7 +721,7 @@ function refugios_seo_head() {
                         '@type'       => ['Product', 'Book'],
                         '@id'         => get_permalink() . '#product',
                         'name'        => get_the_title(),
-                        'author'      => ['@type' => 'Person', 'name' => refugios_get_product_author($product)],
+                        'author'      => ['@type' => 'Person', 'name' => refugios_seo_autor(refugios_get_product_author($product))],
                         'isbn'        => $product->get_sku(),
                         'description' => wp_strip_all_tags($product->get_description() ?: $product->get_short_description())
                             ?: sprintf('%s, disponible en Refugios, librería y café en Itagüí.', get_the_title()),
@@ -1299,6 +1299,7 @@ function refugios_meta_description($description)
     if (!is_singular('product')) return $description;
 
     $is_junk = !$description
+        || refugios_seo_descripcion_cortada($description)
         || refugios_text_is_technical($description)
         || mb_strlen(trim($description)) < 40;
     if (!$is_junk) return $description;
@@ -1306,14 +1307,17 @@ function refugios_meta_description($description)
     $product = wc_get_product(get_the_ID());
     if (!$product) return $description;
 
-    $body = wp_strip_all_tags($product->get_description());
-    if (!$body || mb_strlen($body) < 40) return $description;
+    $body = refugios_seo_sin_saludo(trim(preg_replace('/\s+/u', ' ', wp_strip_all_tags($product->get_description()))));
+    if (!$body || mb_strlen($body) < 40) {
+        return sprintf('%s, disponible en Refugios, librería y café en Itagüí. Envío a toda Colombia.', wp_strip_all_tags($product->get_name()));
+    }
+    if (mb_strlen($body) <= 158) return $body;
 
     $meta = mb_substr($body, 0, 158);
     // Cortar en la última palabra completa
     $cut = mb_strrpos($meta, ' ');
     if ($cut !== false && $cut > 100) $meta = mb_substr($meta, 0, $cut);
-    return trim($meta) . '…';
+    return rtrim($meta, " .,;:") . '…';
 }
 add_filter('rank_math/frontend/description', 'refugios_meta_description', 20);
 

@@ -8,16 +8,83 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
+/**
+ * Autor legible: "Quintana, Pilar" pasa a "Pilar Quintana". Con varios nombres
+ * separados por ";" se usa el primero: los demás suelen ser traductor o ilustrador.
+ * Si no se puede saber qué es apellido y qué es nombre, se deja como está.
+ */
+function refugios_seo_autor($autor)
+{
+    $autor = trim(explode(';', (string) $autor)[0]);
+    $trozos = array_map('trim', explode(',', $autor));
+    if (
+        count($trozos) === 2 && $trozos[0] !== '' && $trozos[1] !== ''
+        && min(count(explode(' ', $trozos[0])), count(explode(' ', $trozos[1]))) === 1
+    ) {
+        return $trozos[1] . ' ' . $trozos[0];
+    }
+    return $autor;
+}
+
 /** "Satanás, de Mario Mendoza | Refugios". Sin autor claro, solo el título. */
 function refugios_seo_titulo_producto($product)
 {
-    $nombre = wp_strip_all_tags($product->get_name());
-    $autor = trim((string) refugios_get_product_author($product));
-    // Con coma no se sabe si es "Apellido, Nombre" o son dos autores: mejor omitirlo.
-    if ($autor === '' || $autor === 'Autor desconocido' || strpos($autor, ',') !== false || mb_stripos($nombre, $autor) !== false) {
-        return $nombre . ' | Refugios';
+    $titulo = wp_strip_all_tags($product->get_name());
+    $autor = refugios_seo_autor(refugios_get_product_author($product));
+    if ($autor !== '' && $autor !== 'Autor desconocido' && strpos($autor, ',') === false && mb_stripos($titulo, $autor) === false) {
+        $titulo .= ', de ' . $autor;
     }
-    return $nombre . ', de ' . $autor . ' | Refugios';
+    // Google corta cerca de los 65 caracteres y ya muestra el nombre del sitio aparte.
+    return mb_strlen($titulo) > 54 ? $titulo : $titulo . ' | Refugios';
+}
+
+/** Muchas fichas tienen la descripción cortada a unos 45 caracteres, a media palabra. */
+function refugios_seo_descripcion_cortada($texto)
+{
+    $texto = trim((string) $texto);
+    return mb_strpos($texto, '¡Ah') === 0
+        || mb_strlen($texto) < 60
+        || (mb_strlen($texto) < 90 && !preg_match('/[.!?…»"”)]$/u', $texto));
+}
+
+/**
+ * Quita el "¡Ah, …!" inicial, que en Google gasta espacio sin decir nada.
+ * "¡Ah, la tristeza! Esa compañera…" pasa a "La tristeza: esa compañera…".
+ */
+function refugios_seo_sin_saludo($texto)
+{
+    if (!preg_match('/^¡Ah,?\s*([^!]{1,120})!\s*(.+)$/us', $texto, $m) || mb_strlen($m[2]) < 40) {
+        return $texto;
+    }
+    if (preg_match('/^(Es[eao]s?|Un|Una|Su|Sus)\s/u', $m[2])) {
+        return mb_strtoupper(mb_substr($m[1], 0, 1)) . mb_substr($m[1], 1) . ': '
+            . mb_strtolower(mb_substr($m[2], 0, 1)) . mb_substr($m[2], 1);
+    }
+    return $m[2];
+}
+
+/**
+ * Las categorías tienen nombre propio ("Soy mi propio proyecto"), pero la gente
+ * busca el género. Solo cambia el título para Google; en la página sigue igual.
+ */
+function refugios_seo_genero($slug)
+{
+    $generos = [
+        'soy-mi-propio-proyecto' => 'libros de desarrollo personal',
+        'dosis-de-entendimiento' => 'libros de ensayo y biografía',
+        'de-cero-a-siempre' => 'libros infantiles',
+        'ciencias-sociales' => 'libros de sociología y psicología',
+        'hacerse-preguntas' => 'libros de filosofía',
+        'regalos-de-siempre' => 'regalos para lectores',
+        'marcaron-nuestras-vidas' => 'libros imprescindibles',
+        'historias-infaltables' => 'libros de literatura',
+        'voces-de-ayer-y-hoy' => 'literatura contemporánea',
+        'todos-los-tiempos' => 'libros clásicos',
+        'realidades-alternas' => 'novela negra y thriller',
+        'los-de-aqui' => 'literatura colombiana',
+        'corazon-a-mil' => 'libros juveniles',
+    ];
+    return $generos[$slug] ?? '';
 }
 
 function refugios_seo_titulo($titulo)
@@ -35,6 +102,12 @@ function refugios_seo_titulo($titulo)
         }
         $product = wc_get_product(get_queried_object_id());
         return $product ? refugios_seo_titulo_producto($product) : $titulo;
+    }
+    if (is_tax('product_cat') && !is_paged()) {
+        $cat = get_queried_object();
+        if ($cat && ($genero = refugios_seo_genero($cat->slug)) && !get_term_meta($cat->term_id, 'rank_math_title', true)) {
+            return mb_strtoupper(mb_substr($genero, 0, 1)) . mb_substr($genero, 1) . ': ' . $cat->name . ' | Refugios';
+        }
     }
     return $titulo;
 }
@@ -70,3 +143,87 @@ add_filter('rank_math/json_ld', 'refugios_seo_sin_producto_doble', 99);
 
 // El encabezado de woocommerce.php ya trae el H1; el de WooCommerce estaba oculto por CSS.
 add_filter('woocommerce_show_page_title', '__return_false');
+
+/* ---------- Mapa del sitio ---------- */
+
+/**
+ * Suma las categorías de productos. Se ajusta en memoria: la configuración
+ * guardada de Rank Math no se toca.
+ */
+function refugios_seo_mapa_categorias()
+{
+    if (!function_exists('rank_math') || !isset(rank_math()->settings) || !method_exists(rank_math()->settings, 'set')) {
+        return;
+    }
+    rank_math()->settings->all(); // carga las opciones antes de cambiar una
+    rank_math()->settings->set('sitemap', 'tax_product_cat_sitemap', true);
+}
+add_action('init', 'refugios_seo_mapa_categorias', 0);
+
+// La copia guardada del mapa conservaba libros que ya no existen.
+add_filter('rank_math/sitemap/enable_caching', '__return_false');
+
+/** Páginas de trámite: no le sirven a nadie que llegue desde Google. */
+function refugios_seo_es_tramite($post_id)
+{
+    $post = get_post($post_id);
+    if (!$post || $post->post_type !== 'page') {
+        return false;
+    }
+    $woo = function_exists('wc_get_page_id')
+        ? array_map('wc_get_page_id', ['cart', 'checkout', 'myaccount']) : [];
+    return in_array((int) $post->ID, $woo, true)
+        || in_array($post->post_name, ['ordenes', 'lista-de-deseos', 'carrito', 'checkout', 'mi-cuenta'], true);
+}
+
+function refugios_seo_mapa_entrada($url, $tipo, $objeto)
+{
+    return $tipo === 'post' && !empty($objeto->ID) && refugios_seo_es_tramite($objeto->ID) ? false : $url;
+}
+add_filter('rank_math/sitemap/entry', 'refugios_seo_mapa_entrada', 10, 3);
+
+/** La página de Elementor /manifiestos/ ya está en el mapa de páginas. */
+add_filter('rank_math/sitemap/exclude_post_type', function ($excluir, $tipo) {
+    return $tipo === 'e-landing-page' ? true : $excluir;
+}, 10, 2);
+
+function refugios_seo_robots($robots)
+{
+    if (is_page() && refugios_seo_es_tramite(get_queried_object_id())) {
+        $robots['index'] = 'noindex';
+    }
+    return $robots;
+}
+add_filter('rank_math/frontend/robots', 'refugios_seo_robots', 20);
+
+/* ---------- Nombre del sitio e imagen al compartir ---------- */
+
+add_filter('rank_math/opengraph/facebook/og_site_name', function () {
+    return 'Refugios';
+});
+
+/** Google toma de aquí el nombre que muestra sobre cada resultado. */
+add_filter('rank_math/json_ld', function ($data) {
+    if (is_array($data) && isset($data['WebSite']['name'])) {
+        $data['WebSite']['name'] = 'Refugios';
+        $data['WebSite']['alternateName'] = 'Refugios, libros y café';
+    }
+    return $data;
+}, 99);
+
+/** Solo entra cuando la página no tiene imagen propia. */
+function refugios_seo_imagen($imagen)
+{
+    if (empty($imagen['url'])) {
+        return [
+            'url' => get_template_directory_uri() . '/assets/compartir.jpg',
+            'width' => 1200,
+            'height' => 630,
+            'type' => 'image/jpeg',
+            'alt' => 'Refugios, librería y café en Itagüí',
+        ];
+    }
+    return $imagen;
+}
+add_filter('rank_math/opengraph/facebook/image_array', 'refugios_seo_imagen');
+add_filter('rank_math/opengraph/twitter/image_array', 'refugios_seo_imagen');
