@@ -20,7 +20,9 @@ if (function_exists('wc_get_products') && $query) {
         'limit' => 24,
         'orderby' => 'relevance',
     ]);
-    // Primero lo que se puede comprar; los agotados, al final.
+    // Quien busca un título sí ve los agotados (inc/agotados.php los saca del resto
+    // de listados): primero lo que se puede comprar y ellos al final.
+    add_filter('pre_option_woocommerce_hide_out_of_stock_items', fn() => 'no', 20);
     usort($productos, fn($a, $b) => (int) $b->is_in_stock() <=> (int) $a->is_in_stock());
 }
 
