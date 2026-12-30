@@ -36,13 +36,3 @@ function refugios_agotado_caja()
     <?php
 }
 add_action('woocommerce_single_product_summary', 'refugios_agotado_caja', 31);
-
-/**
- * llms.txt (Rank Math): las IA reciben solo libros que se pueden comprar.
- */
-add_filter('rank_math/llms_txt/posts_query_args', function ($args) {
-    if (in_array('product', (array) ($args['post_type'] ?? []), true)) {
-        $args['meta_query'][] = ['key' => '_stock_status', 'value' => 'outofstock', 'compare' => '!='];
-    }
-    return $args;
-});
