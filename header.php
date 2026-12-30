@@ -307,6 +307,8 @@ endif; ?>
             <form role="search"
                   method="get"
                   action="<?php echo esc_url(home_url('/')); ?>"
+                  toolname="buscar_en_refugios"
+                  tooldescription="Busca libros, artículos y café en Refugios, librería y café en Itagüí, Colombia. Abre la página de resultados."
                   class="nav-search-form">
                 <label for="nav-search-input" class="visually-hidden">
                     <?php esc_html_e('Buscar en Refugios', 'refugios'); ?>
@@ -314,6 +316,7 @@ endif; ?>
                 <input type="search"
                        id="nav-search-input"
                        name="s"
+                       toolparamdescription="Título, autor o tema que se quiere encontrar"
                        value="<?php echo esc_attr(get_search_query()); ?>"
                        placeholder="<?php esc_attr_e('Busca libros, artículos, café…', 'refugios'); ?>"
                        autocomplete="off">
