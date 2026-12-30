@@ -439,7 +439,7 @@ endif; ?>
                                 <?php esc_html_e('Dirección', 'refugios'); ?>
                             </div>
                             <div class="contact-info-value" style="color: rgba(245,233,226,0.85);">
-                                <?php echo esc_html(get_theme_mod('refugios_address', 'Calle 51 · 48 - 53, Medellín')); ?>
+                                <?php echo esc_html(get_theme_mod('refugios_address', 'Calle 51 # 48 - 53 Itagüí, Antioquia')); ?>
                             </div>
                         </div>
                     </div>

@@ -47,7 +47,7 @@ get_header(); ?>
                                 <div class="contact-info-value" style="line-height:1.5;">
                                     Calle 51 &middot; 48&ndash;53 Local 5<br>
                                     Centro Comercial La Gran Manzana<br>
-                                    Medellín, Colombia
+                                    Itagüí, Antioquia
                                 </div>
                             </div>
                         </div>
