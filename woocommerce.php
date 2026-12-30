@@ -12,7 +12,8 @@ get_header(); ?>
     <header class="page-header page-header--teal">
         <div class="container">
             <?php refugios_breadcrumb(); ?>
-            <h1 class="refugios-banner-title"><?php woocommerce_page_title(); ?></h1>
+            <?php $tag = is_product() ? 'p' : 'h1'; // en la ficha, el H1 es el título del libro ?>
+            <<?php echo $tag; ?> class="refugios-banner-title"><?php woocommerce_page_title(); ?></<?php echo $tag; ?>>
         </div>
     </header>
 

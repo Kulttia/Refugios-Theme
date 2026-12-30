@@ -183,6 +183,7 @@ if (!empty($featured_products)): ?>
                                             <a href="<?php echo esc_url($product->add_to_cart_url()); ?>"
                                                data-quantity="1"
                                                data-product_id="<?php echo esc_attr($product_id); ?>"
+                                               data-ga-item="<?php echo esc_attr(wp_json_encode(refugios_ga4_item($product))); ?>"
                                                class="refugios-card-buy add_to_cart_button ajax_add_to_cart"
                                                rel="nofollow">
                                                 <i class="fa-solid fa-bag-shopping" aria-hidden="true"></i>
