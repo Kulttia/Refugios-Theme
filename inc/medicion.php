@@ -96,7 +96,15 @@ function refugios_ga4_footer()
 (function(){
   var actual=<?php echo refugios_ga4_json($actual); // phpcs:ignore ?>;
   function enviar(n,d){if(window.gtag)gtag('event',n,d);}
-  function agregar(i){enviar('add_to_cart',{currency:'COP',value:(i.price||0)*i.quantity,items:[i]});}
+  // Si tocan "Comprar" antes de que cargue Analytics, la página cambia y el
+  // evento se perdería: se guarda y se envía desde la página siguiente.
+  var clave='refugios_ga_pendiente',pendientes=[];
+  try{JSON.parse(sessionStorage.getItem(clave)||'[]').forEach(function(d){enviar('add_to_cart',d);pendientes.push(d);});sessionStorage.removeItem(clave);}catch(x){}
+  window.addEventListener('pagehide',function(){
+    if(window.google_tag_manager||!pendientes.length)return;
+    try{sessionStorage.setItem(clave,JSON.stringify(pendientes.slice(-5)));}catch(x){}
+  });
+  function agregar(i){var d={currency:'COP',value:(i.price||0)*i.quantity,items:[i]};pendientes.push(d);enviar('add_to_cart',d);}
   document.addEventListener('submit',function(e){
     if(!actual||!e.target.matches('form.cart'))return;
     var q=e.target.querySelector('[name="quantity"]'),i=Object.assign({},actual);

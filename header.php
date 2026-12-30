@@ -271,13 +271,7 @@ wp_nav_menu([
                        id="nav-cart-btn"
                        aria-label="<?php esc_attr_e('Ver carrito de compras', 'refugios'); ?>">
                         <i class="fa-solid fa-basket-shopping" aria-hidden="true"></i>
-                        <?php
-    $count = WC()->cart ? WC()->cart->get_cart_contents_count() : 0;
-    if ($count > 0):
-?>
-                            <span class="nav-cart-count" aria-label="<?php echo esc_attr($count . ' ' . __('artículos', 'refugios')); ?>"><?php echo esc_html($count); ?></span>
-                        <?php
-    endif; ?>
+                        <?php echo refugios_contador_carrito(); // phpcs:ignore ?>
                         <span class="btn-text-label"><?php esc_html_e('Carrito', 'refugios'); ?></span>
                     </a>
                 <?php
