@@ -435,7 +435,7 @@ endif; ?>
                     <div class="contact-info-item" style="border-color: rgba(245,233,226,0.15); color: rgba(245,233,226,0.8);">
                         <i class="fa-solid fa-location-dot" aria-hidden="true"></i>
                         <div>
-                            <div class="contact-info-label" style="color: rgba(245,233,226,0.5);">
+                            <div class="contact-info-label" style="color: rgba(245,233,226,0.75);">
                                 <?php esc_html_e('Dirección', 'refugios'); ?>
                             </div>
                             <div class="contact-info-value" style="color: rgba(245,233,226,0.85);">
@@ -446,7 +446,7 @@ endif; ?>
                     <div class="contact-info-item" style="border-color: rgba(245,233,226,0.15); color: rgba(245,233,226,0.8);">
                         <i class="fa-brands fa-whatsapp" aria-hidden="true"></i>
                         <div>
-                            <div class="contact-info-label" style="color: rgba(245,233,226,0.5);">
+                            <div class="contact-info-label" style="color: rgba(245,233,226,0.75);">
                                 <?php esc_html_e('WhatsApp', 'refugios'); ?>
                             </div>
                             <div class="contact-info-value">
@@ -506,7 +506,7 @@ else: ?>
                             <span class="visually-hidden"><?php esc_html_e('Suscribirse', 'refugios'); ?></span>
                         </button>
                     </form>
-                    <p style="font-family: var(--font-body); font-size: 0.75rem; color: rgba(245,233,226,0.5); margin-top: 0.75rem;">
+                    <p style="font-family: var(--font-body); font-size: 0.75rem; color: rgba(245,233,226,0.75); margin-top: 0.75rem;">
                         <?php esc_html_e('Sin spam. Cancela cuando quieras. Respondemos en menos de 24h.', 'refugios'); ?>
                     </p>
                     <?php refugios_newsletter_nota(); ?>
