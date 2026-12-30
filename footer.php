@@ -42,7 +42,7 @@ echo '<span>' . esc_html(mb_substr($blog_name, 0, 1)) . '</span>'
                         <a href="https://www.facebook.com/libreriarefugios/"
                            target="_blank" rel="noopener"
                            aria-label="Facebook libreriarefugios">
-                            <i class="fa-brands fa-facebook-f" aria-hidden="true"></i>
+                            <i class="fa-brands fa-facebook" aria-hidden="true"></i>
                         </a>
                     </div>
                 </div>
