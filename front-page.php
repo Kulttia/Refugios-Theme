@@ -107,19 +107,31 @@ $featured_products = [];
 if (function_exists('wc_get_products')) {
     $featured_products = wc_get_products([
         'status' => 'publish',
+        'stock_status' => 'instock',
         'featured' => true,
         'limit' => 6,
         'orderby' => 'date',
         'order' => 'DESC',
     ]);
-    // If no featured, show latest
-    if (empty($featured_products)) {
-        $featured_products = wc_get_products([
+    // Un destacado que se agota deja su puesto a la novedad más reciente
+    // (solo libros con portada) hasta la siguiente rotación mensual.
+    if (count($featured_products) < 6) {
+        $recent_products = wc_get_products([
             'status' => 'publish',
-            'limit' => 6,
+            'stock_status' => 'instock',
+            'exclude' => array_map(fn($p) => $p->get_id(), $featured_products),
+            'limit' => 24,
             'orderby' => 'date',
             'order' => 'DESC',
         ]);
+        foreach ($recent_products as $p) {
+            if (count($featured_products) >= 6) {
+                break;
+            }
+            if ($p->get_image_id() && !has_term('regalos-de-siempre', 'product_cat', $p->get_id())) {
+                $featured_products[] = $p;
+            }
+        }
     }
 }
 
