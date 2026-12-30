@@ -71,12 +71,12 @@ function refugios_enqueue_assets()
         wp_get_theme()->get('Version')
     );
 
-    /* ---- Google Fonts ---- */
+    /* ---- Fuentes propias (assets/fonts); inc/rendimiento.php las escribe dentro de la página ---- */
     wp_enqueue_style(
         'refugios-fonts',
-        'https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,300;0,400;0,700;1,300;1,400&family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Playfair+Display:ital,wght@0,400;0,600;0,700;0,800;1,400;1,700&display=swap',
-    [],
-        null
+        get_template_directory_uri() . '/assets/css/fuentes.css',
+        [],
+        wp_get_theme()->get('Version')
     );
 
     /* ---- Font Awesome 6 ---- */
@@ -158,8 +158,6 @@ add_filter('script_loader_tag', 'refugios_script_loader_tag', 10, 3);
 function refugios_resource_hints($urls, $relation_type)
 {
     if ('preconnect' === $relation_type) {
-        $urls[] = 'https://fonts.googleapis.com';
-        $urls[] = 'https://fonts.gstatic.com';
         $urls[] = 'https://cdnjs.cloudflare.com';
     }
     return $urls;

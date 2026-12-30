@@ -50,14 +50,31 @@ add_action('wp_enqueue_scripts', function () {
     }
 }, 100);
 
-/** Las fuentes no detienen el primer dibujo de la página; el texto sale con la de respaldo. */
+/**
+ * Las fuentes salen del propio tema: sus reglas van dentro de la página, sin una
+ * hoja que esperar. El texto sale con la letra de respaldo si alguna tarda.
+ */
 add_filter('style_loader_tag', function ($tag, $nombre) {
     if ($nombre !== 'refugios-fonts' || is_admin()) {
         return $tag;
     }
-    $rapida = preg_replace('/media=([\'"])all\1/', 'media="print" onload="this.media=\'all\'"', $tag);
-    return $rapida . '<noscript>' . trim($tag) . "</noscript>\n";
+    $css = @file_get_contents(get_template_directory() . '/assets/css/fuentes.css');
+    if (!$css) {
+        return $tag;
+    }
+    $css = str_replace('../fonts/', get_template_directory_uri() . '/assets/fonts/', $css);
+    return '<style id="refugios-fonts-css" data-no-optimize="1">' . $css . "</style>\n";
 }, 10, 2);
+
+/** Las tres letras que se ven al abrir cualquier página se piden de primeras. */
+add_action('wp_head', function () {
+    foreach (['playfair-display-v40-latin', 'montserrat-v31-latin', 'lato-v25-400-latin'] as $fuente) {
+        printf(
+            '<link rel="preload" as="font" type="font/woff2" href="%s" crossorigin>' . "\n",
+            esc_url(get_template_directory_uri() . '/assets/fonts/' . $fuente . '.woff2')
+        );
+    }
+}, 1);
 
 /**
  * Los simuladores de cuotas (Addi y Sistecrédito) pesan más de 3 MB y frenaban la
