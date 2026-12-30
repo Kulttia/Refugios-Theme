@@ -20,7 +20,9 @@ if (file_exists($config_path)) {
 $product = null;
 $product_id = 0;
 $price_html = '';
-$add_to_cart_url = '#';
+$cart_url = '';
+$buy_link = function_exists('wc_get_page_permalink') ? wc_get_page_permalink('shop') : home_url('/');
+$can_buy = false;
 
 if (function_exists('wc_get_product')) {
     // Stage 1: Try exact product_id if set in JSON config
@@ -84,17 +86,13 @@ if (function_exists('wc_get_product')) {
         $product_id = $product->get_id();
         $price_html = $product->get_price_html();
         
-        // WooCommerce native URL to add to cart and redirect directly to the cart page
-        $cart_url = function_exists('wc_get_cart_url') ? wc_get_cart_url() : home_url('/carrito');
-        $add_to_cart_url = add_query_arg('add-to-cart', $product_id, $cart_url);
+        // Se compra con un formulario, como en la ficha: la CDN de Hostinger
+        // responde 429 a los enlaces ?add-to-cart=ID.
+        $cart_url = wc_get_cart_url();
+        $can_buy = $product->is_type('simple') && $product->is_purchasable() && $product->is_in_stock();
+        // Agotado o no comprable: el botón lleva a la ficha del libro.
+        $buy_link = $product->is_visible() ? $product->get_permalink() : $buy_link;
     }
-}
-
-// Fallback if product is not found in WooCommerce (for mock or draft stages)
-if (!$product_id && !empty($config['product_id'])) {
-    $product_id = intval($config['product_id']);
-    $cart_url = function_exists('wc_get_cart_url') ? wc_get_cart_url() : home_url('/carrito');
-    $add_to_cart_url = add_query_arg('add-to-cart', $product_id, $cart_url);
 }
 
 get_header();
@@ -325,13 +323,21 @@ get_header();
                         </div>
                     <?php endif; ?>
 
-                    <a href="<?php echo esc_url($add_to_cart_url); ?>" 
+                    <?php if ($can_buy): ?>
+                    <form action="<?php echo esc_url($cart_url); ?>" method="post"
+                          <?php if (function_exists('refugios_ga4_item')): ?>data-ga-item="<?php echo esc_attr(wp_json_encode(refugios_ga4_item($product))); ?>"<?php endif; ?>>
+                    <input type="hidden" name="quantity" value="1">
+                    <button type="submit" name="add-to-cart" value="<?php echo esc_attr($product_id); ?>"
+                    <?php else: ?>
+                    <a href="<?php echo esc_url($buy_link); ?>"
+                    <?php endif; ?>
                        class="btn btn-primary btn-teal border-2 border-cream text-brown font-bold tracking-wider py-4 px-8 text-md brutal-shadow-hover transition-all duration-150"
-                       style="background-color: var(--color-amber); box-shadow: 4px 4px 0px #ffffff;"
+                       style="background-color: var(--color-amber); box-shadow: 4px 4px 0px #ffffff; line-height: inherit;"
                        id="featured-buy-cta">
                         <i class="<?php echo esc_attr(isset($config['cta']['icon']) ? $config['cta']['icon'] : 'fa-solid fa-basket-shopping'); ?> mr-2" aria-hidden="true"></i>
                         <?php echo esc_html(isset($config['cta']['button_text']) ? $config['cta']['button_text'] : 'Comprar libro'); ?>
-                    </a>
+                    <?php echo $can_buy ? '</button></form>' : '</a>'; ?>
+
                 </div>
 
             </div>
