@@ -154,3 +154,49 @@ add_filter('litespeed_optm_js_defer_exc', function ($excluidos) {
     }
     return array_values(array_diff((array) $excluidos, ['jquery.js', 'jquery.min.js']));
 }, 20);
+
+/**
+ * CSS mínimo de la portada (assets/css/portada.min.css, lo genera scripts/portada-css.js).
+ * Empieza con la huella de la style.css de la que salió: si no coincide con la actual,
+ * devuelve vacío y la portada carga style.css como siempre, sin arriesgar el diseño.
+ */
+function refugios_css_portada()
+{
+    static $css = null;
+    if ($css !== null) {
+        return $css;
+    }
+    $css = '';
+    $minimo = @file_get_contents(get_template_directory() . '/assets/css/portada.min.css');
+    $completo = @file_get_contents(get_template_directory() . '/style.css');
+    if ($minimo && $completo && strpos($minimo, '/*' . md5(str_replace("\r\n", "\n", $completo)) . '*/') === 0) {
+        $css = substr($minimo, 36);
+    }
+    return $css;
+}
+
+/**
+ * En la portada el CSS mínimo va dentro de la página y style.css llega después sin
+ * frenar el dibujo. Al llegar reemplaza al mínimo: el diseño final es siempre el suyo.
+ */
+add_filter('style_loader_tag', function ($tag, $nombre) {
+    if (is_admin() || !in_array($nombre, ['refugios-style-v5', 'refugios-tailwind'], true) || !is_front_page() || refugios_css_portada() === '') {
+        return $tag;
+    }
+    if ($nombre === 'refugios-tailwind') {
+        $tailwind = @file_get_contents(get_template_directory() . '/assets/css/tailwind.min.css');
+        return $tailwind ? '<style id="refugios-tailwind-css" data-no-optimize="1">' . $tailwind . "</style>\n" : $tag;
+    }
+    $tarde = preg_replace(
+        '/media=([\'"])all\1/',
+        'media="print" onload="this.onload=null;this.media=\'all\';var m=document.getElementById(\'refugios-portada-css\');m&&m.remove()"',
+        $tag,
+        1,
+        $cambios
+    );
+    if (!$cambios) {
+        return $tag;
+    }
+    return '<style id="refugios-portada-css" data-no-optimize="1">' . refugios_css_portada() . "</style>\n"
+        . $tarde . '<noscript>' . trim($tag) . "</noscript>\n";
+}, 30, 2);

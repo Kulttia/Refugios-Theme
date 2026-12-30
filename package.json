@@ -5,7 +5,8 @@
   "private": true,
   "scripts": {
     "build:css": "tailwindcss -i assets/css/tailwind.src.css -o assets/css/tailwind.min.css --minify",
-    "watch:css": "tailwindcss -i assets/css/tailwind.src.css -o assets/css/tailwind.min.css --watch"
+    "watch:css": "tailwindcss -i assets/css/tailwind.src.css -o assets/css/tailwind.min.css --watch",
+    "build:portada": "node scripts/portada-css.js"
   },
   "repository": {
     "type": "git",
