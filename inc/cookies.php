@@ -52,7 +52,7 @@ add_action('wp_head', 'refugios_cookies_head', 0);
 /** Jetpack: la etiqueta queda sin src hasta que haya permiso. */
 function refugios_cookies_jetpack($tag, $handle)
 {
-    if (is_admin() || !in_array($handle, ['jetpack-stats', 'woocommerce-analytics'], true)) {
+    if (is_admin() || !in_array($handle, ['jetpack-stats', 'woocommerce-analytics', 'woocommerce-analytics-client'], true)) {
         return $tag;
     }
     return preg_replace('/\ssrc=/', ' data-cookies-src=', $tag, 1);
@@ -102,7 +102,7 @@ function refugios_cookies_aviso()
   if(!c.estado())ver(true);
   c.alAceptar(function(){
     d.querySelectorAll('script[data-cookies-src]').forEach(function(v){
-      var s=d.createElement('script');s.src=v.getAttribute('data-cookies-src');s.defer=true;
+      var s=d.createElement('script');s.src=v.getAttribute('data-cookies-src');s.async=false;
       v.removeAttribute('data-cookies-src');d.head.appendChild(s);
     });
     function origen(){try{w.wc_order_attribution.setOrderTracking(true);}catch(x){}}
