@@ -48,6 +48,7 @@ function refugios_ga4_json($datos)
  * cuando la página ya cargó o en la primera interacción, lo que pase antes.
  * Los eventos esperan en la cola. En el pago se carga de una vez para no
  * perder una compra. Quien se va antes de que cargue la página no se cuenta.
+ * Nada de esto se descarga sin permiso: ver inc/cookies.php.
  *
  * data-no-*: que LiteSpeed no retrase estos scripts por su cuenta.
  */
@@ -75,10 +76,12 @@ function refugios_ga4_head()
     ev.forEach(function(e){w.removeEventListener(e,cargar);});
     var s=d.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id=<?php echo esc_js(REFUGIOS_GA4_ID); ?>';d.head.appendChild(s);
   }
-  if(<?php echo $de_una ? 'true' : 'false'; ?>)return cargar();
-  ev.forEach(function(e){w.addEventListener(e,cargar,{passive:true});});
-  function luego(){setTimeout(cargar,1500);}
-  if(d.readyState==='complete')luego();else w.addEventListener('load',luego);
+  w.refugiosCookies.alAceptar(function(){
+    if(<?php echo $de_una ? 'true' : 'false'; ?>)return cargar();
+    ev.forEach(function(e){w.addEventListener(e,cargar,{passive:true});});
+    function luego(){setTimeout(cargar,1500);}
+    if(d.readyState==='complete')luego();else w.addEventListener('load',luego);
+  });
 })(window,document);</script>
     <?php
 }
@@ -121,7 +124,7 @@ function refugios_ga4_footer()
   var clave='refugios_ga_pendiente',pendientes=[];
   try{JSON.parse(sessionStorage.getItem(clave)||'[]').forEach(function(d){soloGoogle('event','add_to_cart',d);pendientes.push(d);});sessionStorage.removeItem(clave);}catch(x){}
   window.addEventListener('pagehide',function(){
-    if(window.google_tag_manager||!pendientes.length)return;
+    if(window.google_tag_manager||!pendientes.length||window.refugiosCookies.estado()==='no')return;
     try{sessionStorage.setItem(clave,JSON.stringify(pendientes.slice(-5)));}catch(x){}
   });
   function agregar(i){var d={currency:'COP',value:(i.price||0)*i.quantity,items:[i]};pendientes.push(d);enviar('add_to_cart',d);}

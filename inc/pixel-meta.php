@@ -30,8 +30,10 @@ function refugios_meta_head()
   var clic=(location.search.match(/[?&]fbclid=([\w.-]+)/)||[])[1],fbc=leer('_fbc'),fbp=leer('_fbp');
   if(clic&&fbc.split('.').slice(3).join('.')!==clic)fbc='fb.1.'+Date.now()+'.'+clic;
   if(!fbp)fbp='fb.1.'+Date.now()+'.'+Math.floor(1e9+Math.random()*9e9);
-  guardar('_fbp',fbp);if(fbc)guardar('_fbc',fbc);
+  // Sin permiso (inc/cookies.php) los eventos de esta página esperan aquí.
+  var listo=false,cola=[];
   function enviar(ev,datos){
+    if(!listo){cola.push([ev,datos]);return;}
     var ruta=location.pathname.replace(/(order-received|order-pay)\/.*/,'$1/');
     var q=['id='+id,'ev='+ev,'dl='+encodeURIComponent(location.origin+ruta),'if=false','ts='+Date.now(),'fbp='+fbp];
     if(fbc)q.push('fbc='+fbc);
@@ -49,6 +51,11 @@ function refugios_meta_head()
     enviar(nombres[n],datos);
   };
   enviar('PageView');
+  w.refugiosCookies.alAceptar(function(){
+    listo=true;
+    guardar('_fbp',fbp);if(fbc)guardar('_fbc',fbc);
+    cola.splice(0).forEach(function(e){enviar(e[0],e[1]);});
+  });
 })(window,document,'<?php echo esc_js(REFUGIOS_META_PIXEL_ID); ?>');
 </script>
     <?php

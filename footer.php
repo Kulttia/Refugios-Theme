@@ -130,6 +130,7 @@ endif; ?>
                         <a href="<?php echo esc_url(home_url('/politica-de-tratamiento-de-datos/')); ?>">
                             <?php esc_html_e('Tratamiento de Datos', 'refugios'); ?>
                         </a>
+                        <a href="#aviso-cookies" data-cookies="ver"><?php esc_html_e('Cookies', 'refugios'); ?></a>
                     </nav>
                 </div>
             </div>
