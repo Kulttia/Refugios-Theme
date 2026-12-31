@@ -32,6 +32,7 @@ function refugios_cookies_head()
     });
     try{sessionStorage.removeItem('refugios_ga_pendiente');localStorage.removeItem('_gcl_ls');}catch(x){}
   }
+  if(estado==='no')borrar(); // Analytics reescribe su cookie al salir de la página
   w.refugiosCookies={
     estado:function(){return estado;},
     alAceptar:function(f){if(estado==='si')f();else espera.push(f);},
