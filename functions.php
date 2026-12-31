@@ -2721,6 +2721,7 @@ require_once get_template_directory() . '/inc/newsletter.php';
 require_once get_template_directory() . '/inc/mailpoet-marca.php';
 require_once get_template_directory() . '/inc/seo.php';
 require_once get_template_directory() . '/inc/medicion.php';
+require_once get_template_directory() . '/inc/pixel-meta.php';
 require_once get_template_directory() . '/inc/compra.php';
 require_once get_template_directory() . '/inc/devoluciones-politica.php';
 require_once get_template_directory() . '/inc/agentes.php';
