@@ -67,14 +67,13 @@ function refugios_ga4_head()
     }
     $de_una = function_exists('is_checkout') && is_checkout();
     ?>
-<script data-no-optimize="1" data-no-defer="1">window.dataLayer=window.dataLayer||[];function gtag(a,b,c){dataLayer.push(arguments);if(a==='event'&&window.refugiosMeta)refugiosMeta.evento(b,c);}gtag('js',new Date());gtag('config','<?php echo esc_js(REFUGIOS_GA4_ID); ?>',Object.assign({page_referrer:document.referrer.split('?')[0]},<?php echo refugios_ga4_json((object) $config); // phpcs:ignore ?>));
+<script data-no-optimize="1" data-no-defer="1">window.dataLayer=window.dataLayer||[];function gtag(a,b,c){dataLayer.push(arguments);if(a==='event'&&window.refugiosMeta)refugiosMeta(b,c);}gtag('js',new Date());gtag('config','<?php echo esc_js(REFUGIOS_GA4_ID); ?>',Object.assign({page_referrer:document.referrer.split('?')[0]},<?php echo refugios_ga4_json((object) $config); // phpcs:ignore ?>));
 (function(w,d){
   var hecho=0,ev=['pointerdown','touchstart','keydown','scroll'];
   function cargar(){
     if(hecho)return;hecho=1;
     ev.forEach(function(e){w.removeEventListener(e,cargar);});
     var s=d.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id=<?php echo esc_js(REFUGIOS_GA4_ID); ?>';d.head.appendChild(s);
-    if(w.refugiosMeta)refugiosMeta.cargar();
   }
   if(<?php echo $de_una ? 'true' : 'false'; ?>)return cargar();
   ev.forEach(function(e){w.addEventListener(e,cargar,{passive:true});});
@@ -116,10 +115,11 @@ function refugios_ga4_footer()
 (function(){
   var actual=<?php echo refugios_ga4_json($actual); // phpcs:ignore ?>;
   function enviar(n,d){if(window.gtag)gtag('event',n,d);}
+  function soloGoogle(){(window.dataLayer=window.dataLayer||[]).push(arguments);} // Meta ya lo recibió
   // Si tocan "Comprar" antes de que cargue Analytics, la página cambia y el
   // evento se perdería: se guarda y se envía desde la página siguiente.
   var clave='refugios_ga_pendiente',pendientes=[];
-  try{JSON.parse(sessionStorage.getItem(clave)||'[]').forEach(function(d){enviar('add_to_cart',d);pendientes.push(d);});sessionStorage.removeItem(clave);}catch(x){}
+  try{JSON.parse(sessionStorage.getItem(clave)||'[]').forEach(function(d){soloGoogle('event','add_to_cart',d);pendientes.push(d);});sessionStorage.removeItem(clave);}catch(x){}
   window.addEventListener('pagehide',function(){
     if(window.google_tag_manager||!pendientes.length)return;
     try{sessionStorage.setItem(clave,JSON.stringify(pendientes.slice(-5)));}catch(x){}
