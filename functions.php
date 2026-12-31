@@ -1047,6 +1047,11 @@ function refugios_trim_cover($attachment_id)
     // "La tonalidad del pensamiento" y "La educación física" perdían el borde.
     if ($w === 1000 && $h === 1500) { imagedestroy($img); return false; }
 
+    // Con forma de libro (1,3 a 1,75 de alto por ancho) ya es la portada entera:
+    // si tiene fondo blanco, recortarla se come el título ("Una educación").
+    $forma = $h / $w;
+    if ($forma >= 1.3 && $forma <= 1.75) { imagedestroy($img); return false; }
+
     // Buscar límites del contenido no-blanco. Algunas imágenes traen un
     // rectángulo fantasma de 1-3px cerca del borde: una línea fina seguida de
     // más blanco no es contenido, se atraviesa y se sigue buscando.
@@ -1099,6 +1104,9 @@ function refugios_trim_cover($attachment_id)
     $top = max(0, $top - $pad);
     $cw = min($w - $left, $cw + 2 * $pad);
     $ch = min($h - $top, $ch + 2 * $pad);
+
+    // Si lo que queda es más angosto que un libro, el recorte se comió la portada.
+    if ($ch / $cw > 1.75) { imagedestroy($img); return false; }
 
     $crop = imagecrop($img, ['x' => $left, 'y' => $top, 'width' => $cw, 'height' => $ch]);
     imagedestroy($img);
